@@ -11,3 +11,4 @@ Go 1.26.12 scan passed. Codex and Git integration installed twice. Next build th
 Native and installed verification passed on toolkit and disposable Go greeting. Next test full CI and negative lifecycle cases.
 Workflow syntax and native checks passed on toolkit and generated project. Hosted integrations inactive. Next exercise lifecycle failures.
 Negative lifecycle, commit range and synthetic detection passed. Fresh Codex loopback capture confirmed dispatcher, without running a model.
+Shell and GitHub workflow guidance registered and offline hashes checked.

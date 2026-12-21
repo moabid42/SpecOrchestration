@@ -23,6 +23,14 @@
     "Digest": "a5f6a4222ef2b3eb44aabd4693b7fc8ded71886ff826c5293529a2f6af063542",
     "GuideHash": "93cdc3ccc3059f8710f8e4c3089c44fad91dc5260e6fcc3069ac8957030dcca6"
   },
+  "github-actions": {
+    "Source": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+    "Section": "permissions",
+    "Version": "workflow",
+    "Reviewed": "2026-12-21",
+    "Digest": "d38cd308dca1e4fcf267fade17558b14fabc3dff0a7e1734d53a06e93e8fc0ed",
+    "GuideHash": "844cd1fcf6ee1e78c9e8f6605bb9fa46500d0eff7388173d3ae2106ae6ecc911"
+  },
   "go": {
     "Source": "https://pkg.go.dev/cmd/gofmt@go1.26.12",
     "Section": "Usage",
@@ -38,5 +46,13 @@
     "Reviewed": "2026-12-21",
     "Digest": "8c7b2a6b05b41b69ab4e3e55cc97aa9310c848ce639df5384300a7c88179152b",
     "GuideHash": "482656d9c11cec43fe6b0529abfb0fabe34f64773ffcbf963027f9d48f073efe"
+  },
+  "shell": {
+    "Source": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+    "Section": "2.2.3 Double-Quotes",
+    "Version": "POSIX.1-2024",
+    "Reviewed": "2026-12-21",
+    "Digest": "452706d20fd89eab8995add02aaf41b3bdca3589c32fb54efb9dcb72020863ae",
+    "GuideHash": "9aadd651a248acedfacb7e784c09726c617585f5acbd254a7643e94772619d7a"
   }
 }

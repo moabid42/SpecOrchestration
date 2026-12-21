@@ -17,6 +17,12 @@
     "Version": "local",
     "When": "docs"
   },
+  "github-actions": {
+    "Topic": "github-actions",
+    "Path": ".",
+    "Version": "workflow",
+    "When": "ci"
+  },
   "go": {
     "Topic": "go",
     "Path": ".",
@@ -28,5 +34,11 @@
     "Path": ".",
     "Version": "1.26.12",
     "When": "go.tests"
+  },
+  "shell": {
+    "Topic": "shell",
+    "Path": ".",
+    "Version": "POSIX.1-2024",
+    "When": "shell"
   }
 }

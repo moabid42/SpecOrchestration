@@ -51,6 +51,7 @@ func intent(task, path string) (tags, string) {
 			}
 		}
 	}
+	t["ci"] = has("ci|workflow") || strings.HasPrefix(path, ".github/workflows/")
 	t["tests"] = has("test|tests|testing|pytest") || strings.Contains(path, "/tests/") || strings.HasPrefix(filepath.Base(path), "test_") || strings.HasSuffix(path, "_test.go")
 	t["retry"] = has("retry|retries")
 	t["api"] = has("rest|api|endpoint|pagination|paginated") || t["retry"]
@@ -72,7 +73,7 @@ func intent(task, path string) (tags, string) {
 		return t, "refactoring"
 	case has("dependency|dependencies"):
 		return t, "dependencies"
-	case has("ci|workflow"):
+	case t["ci"]:
 		return t, "ci-setup"
 	case has("release"):
 		return t, "release-preparation"

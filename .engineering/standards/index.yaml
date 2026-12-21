@@ -41,6 +41,20 @@
     "Reviewed": "2026-12-21",
     "Kind": "convention"
   },
+  "github-actions": {
+    "Topic": "github-actions",
+    "Path": ".",
+    "Version": "workflow",
+    "When": "ci",
+    "ID": "github-actions",
+    "Strength": "prefer",
+    "Status": "verified",
+    "File": "guides/github-actions.md",
+    "Source": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+    "Section": "permissions",
+    "Reviewed": "2026-12-21",
+    "Kind": "maintainer"
+  },
   "go": {
     "Topic": "go",
     "Path": ".",
@@ -68,5 +82,19 @@
     "Section": "Overview",
     "Reviewed": "2026-12-21",
     "Kind": "maintainer"
+  },
+  "shell": {
+    "Topic": "shell",
+    "Path": ".",
+    "Version": "POSIX.1-2024",
+    "When": "shell",
+    "ID": "shell",
+    "Strength": "prefer",
+    "Status": "verified",
+    "File": "guides/shell.md",
+    "Source": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+    "Section": "2.2.3 Double-Quotes",
+    "Reviewed": "2026-12-21",
+    "Kind": "specification"
   }
 }

@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-var extensions = map[string]string{".py": "python", ".ts": "typescript", ".tsx": "typescript", ".go": "go", ".rs": "rust", ".rb": "ruby", ".java": "java", ".zig": "zig", ".ex": "elixir", ".swift": "swift", ".kt": "kotlin", ".js": "javascript", ".lua": "lua"}
+var extensions = map[string]string{".sh": "shell", ".py": "python", ".ts": "typescript", ".tsx": "typescript", ".go": "go", ".rs": "rust", ".rb": "ruby", ".java": "java", ".zig": "zig", ".ex": "elixir", ".swift": "swift", ".kt": "kotlin", ".js": "javascript", ".lua": "lua"}
 
 func Language(path string) string { return extensions[filepath.Ext(path)] }
 func Skip(name string) bool {
@@ -36,6 +36,11 @@ func Scan() (Inventory, error) {
 	inv := Inventory{}
 	inv.add("commits", ".", "1.0.0", "commit")
 	inv.add("docs", ".", "local", "docs")
+	for _, pattern := range []string{".github/workflows/*.yml", ".github/workflows/*.yaml"} {
+		if files, _ := filepath.Glob(pattern); len(files) > 0 {
+			inv.add("github-actions", ".", "workflow", "ci")
+		}
+	}
 	sources := Inventory{}
 	pins := map[string]string{}
 	err := filepath.WalkDir(".", func(p string, d fs.DirEntry, err error) error {
@@ -53,6 +58,10 @@ func Scan() (Inventory, error) {
 			return nil
 		}
 		dir := filepath.Dir(p)
+		if Language(p) == "shell" {
+			inv.add("shell", ".", "POSIX.1-2024", "shell")
+			return nil
+		}
 		if lang := Language(p); lang != "" {
 			sources.add(lang, dir, "unspecified", lang)
 			if strings.HasSuffix(name, "_test.go") {
@@ -138,7 +147,8 @@ func Scan() (Inventory, error) {
 		}
 		inv.add("go", dir, v, "go")
 	}
-	for _, c := range sources {
+	for _, key := range Keys(sources) {
+		c := sources[key]
 		lang := strings.Split(c.When, ".")[0]
 		root := c.Path
 		for dir := c.Path; ; dir = filepath.Dir(dir) {

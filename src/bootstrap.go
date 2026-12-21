@@ -66,6 +66,8 @@ func bootstrap(a []string) error {
 		return err
 	}
 	choices := []registry.Component{
+		{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"},
+		{Topic: "github-actions", Path: ".", Version: "workflow", When: "ci"},
 		{Topic: "go-test", Path: ".", Version: "1.26.12", When: "go.tests"},
 		{Topic: "cli", Path: ".", Version: "1.26.12", When: "go.cli"},
 	}

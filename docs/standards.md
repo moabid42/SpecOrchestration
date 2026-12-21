@@ -78,3 +78,9 @@ in this checkout before navigating to another project. Use
 Point this variable only at a trusted personal repository. No copies are
 pinned. All opted-in sessions use the live index on the next context call.
 Restart Codex after changing its launch environment.
+
+Shell scripts select the reviewed POSIX quoting guide. Workflow paths and
+CI tasks select GitHub token permissions. The checker recomputes reviewed
+summary digests offline. For a reviewed external document it checks the
+locked digest format, version and summary hash. Authenticating the full
+document again requires the trusted library and a refresh.
