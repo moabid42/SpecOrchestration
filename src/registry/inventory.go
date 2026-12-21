@@ -88,15 +88,21 @@ func (inv Inventory) goRequirements(dir, data string) error {
 
 func Scan() (Inventory, error) { return ScanWith() }
 
-// ScanWith accounts for planned components before assigning source files
-// to their nearest module and checking project decisions.
-func ScanWith(planned ...Component) (Inventory, error) {
+// NewInventory seeds the same built-in topics for bootstrap and disk scans.
+func NewInventory(planned ...Component) Inventory {
 	inv := Inventory{}
 	for _, c := range planned {
 		inv.add(c.Topic, c.Path, c.Version, c.When)
 	}
 	inv.add("commits", ".", "1.0.0", "commit")
 	inv.add("docs", ".", "local", "docs")
+	return inv
+}
+
+// ScanWith accounts for planned components before assigning source files
+// to their nearest module and checking project decisions.
+func ScanWith(planned ...Component) (Inventory, error) {
+	inv := NewInventory(planned...)
 	for _, pattern := range []string{".github/workflows/*.yml", ".github/workflows/*.yaml"} {
 		if files, _ := filepath.Glob(pattern); len(files) > 0 {
 			inv.add("github-actions", ".", "workflow", "ci")
@@ -243,14 +249,22 @@ func ScanWith(planned ...Component) (Inventory, error) {
 	if err := Optional(Base+"topics.json", &topics); err != nil {
 		return nil, err
 	}
-	for _, c := range append(choices, topics...) {
+	if err := inv.ApplyDecisions(append(choices, topics...)); err != nil {
+		return nil, err
+	}
+	return inv, nil
+}
+
+// ApplyDecisions validates each decision against the observed stack and earlier choices.
+func (inv Inventory) ApplyDecisions(choices []Component) error {
+	for _, c := range choices {
 		if !filepath.IsLocal(c.Path) || filepath.Clean(c.Path) != c.Path || c.Topic == "" || c.When == "" || c.Version == "" {
-			return nil, fmt.Errorf("invalid decision: %v", c)
+			return fmt.Errorf("invalid decision: %v", c)
 		}
 		if prior, ok := inv[ID(c.Topic, c.Path)]; ok && prior.Version != "unspecified" && prior.Version != c.Version {
-			return nil, fmt.Errorf("binding version conflict for %s", c.Topic)
+			return fmt.Errorf("binding version conflict for %s", c.Topic)
 		}
 		inv.add(c.Topic, c.Path, c.Version, c.When)
 	}
-	return inv, nil
+	return nil
 }

@@ -155,10 +155,20 @@ plan stays in the original checkout.
 
 See [action routing](docs/standards.md#task-routing) for CLI examples and
 [the design decision](docs/adr/002-agent-actions.md) for the workflow diagram.
-For a rollback to v0.1.1, back up your project first. Preview and run
-`spor update .` using the v0.1.1 binary, then run `spor skills validate`
-and `spor verify .`. Check custom workflows against the older parser.
-To undo the rollback, repeat the update with the current binary.
+
+## Roll back to v0.1.1
+
+Back up the project and check custom workflows against the older parser.
+Preview with `spor update . --dry-run` and apply with `spor update .`
+using v0.2.0 first so it retires the bundled scaffold skill. Repeat with
+v0.1.1. Run `spor skills validate` and `spor verify .` at each step.
+To return, preview and apply with the rebuilt current CLI.
+
+If you already went directly to v0.1.1, its updater may have left an
+untracked scaffold entry in the managed skills directory. The current
+update preview prints `recover .agents/skills/spor-scaffold/SKILL.md`
+when that file matches the original 0.2.1 or current bundle exactly.
+Review recovery before applying. Edited files still require reconciliation.
 
 ## Scaffold a Go foundation in a managed repository
 
@@ -166,6 +176,7 @@ After agreeing on the stack and requesting setup, run the following at a
 trusted, installed Git root. For a new empty directory, initialize Git and
 [install Spor](#adopt-an-existing-repository) there first. Choose the Go
 module path before generating files. The default is `example.local/app`.
+Go reserves device names such as `CON` and `NUL` in module paths on all platforms.
 
 ```sh
 spor standards discover
@@ -192,6 +203,9 @@ Other stacks use the agreed native setup via `$spor-scaffold`.
 ## Start a Go application
 
 Choose an unused path outside any repository with an existing parent.
+Put the destination before any flags. Use an explicit path like `./-demo`
+for a name starting with a dash. Preview checks profile decisions,
+including conflicts with the Go pin, before creating any files.
 
 ```sh
 spor bootstrap ../demo --profile go --dry-run

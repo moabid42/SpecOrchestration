@@ -27,8 +27,10 @@ func scaffold(args []string) error {
 		return errors.New("expected the go profile and no extra arguments")
 	}
 	modulePart := regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`)
+	// Go rejects device names on every OS, including before an extension.
+	reserved := regexp.MustCompile(`(?i)^(con|prn|aux|nul|com[1-9]|lpt[1-9])([.]|$)`)
 	for _, part := range strings.Split(*module, "/") {
-		if !modulePart.MatchString(part) || strings.HasSuffix(part, ".") {
+		if !modulePart.MatchString(part) || strings.HasSuffix(part, ".") || reserved.MatchString(part) {
 			return errors.New("invalid Go module path")
 		}
 	}

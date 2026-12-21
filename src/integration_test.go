@@ -160,3 +160,40 @@ func TestSharedCommitCheck(t *testing.T) {
 		t.Fatal("claimed local script")
 	}
 }
+
+func TestScaffoldRollbackRecovery(t *testing.T) {
+	skillProject(t)
+	owner := readStore(t, "project").owner
+	const file = ".agents/skills/spor-scaffold/SKILL.md"
+	delete(owner.Hashes, file)
+	writeOwner := func(version string) {
+		owner.Version = version
+		if err := os.WriteFile(manifest, []byte(registry.JSON(owner)), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeOwner("0.2.0")
+	if integrate("update", true) == nil {
+		t.Fatal("claimed unrelated file")
+	}
+	writeOwner("0.1.1")
+	original := asset("skills/spor-scaffold/SKILL.md")
+	if err := os.WriteFile(file, []byte(original+"local"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if integrate("update", true) == nil {
+		t.Fatal("accepted edited skill")
+	}
+	if err := os.WriteFile(file, []byte(original), 0644); err != nil {
+		t.Fatal(err)
+	}
+	for _, dry := range []bool{true, false} {
+		var out strings.Builder
+		if err := integrateWithOutput("update", dry, &out); err != nil || !strings.Contains(out.String(), file) {
+			t.Fatalf("dry=%t: %v %s", dry, err, out.String())
+		}
+	}
+	if readStore(t, "project").owner.Hashes[file] != registry.Hash(original) {
+		t.Fatal("failed to restore ownership")
+	}
+}

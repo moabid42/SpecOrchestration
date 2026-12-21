@@ -116,3 +116,24 @@ func TestScaffoldRespectsDecisions(t *testing.T) {
 		t.Fatal("wrote conflicting module")
 	}
 }
+
+func TestScaffoldReservedNames(t *testing.T) {
+	skillProject(t)
+	for _, module := range []string{"example.com/CON", "example.org/prn.txt", "example.org/aux/sub", "nul", "example.org/cOm1", "example.org/lpt9.go"} {
+		for _, dry := range []bool{true, false} {
+			args := []string{".", "--module", module}
+			if dry {
+				args = append(args, "--dry-run")
+			}
+			if err := scaffold(args); err == nil || !strings.Contains(err.Error(), "invalid Go module path") {
+				t.Errorf("%v: %v", args, err)
+			}
+			if _, err := os.Stat("go.mod"); !os.IsNotExist(err) {
+				t.Fatal("wrote invalid module")
+			}
+		}
+	}
+	if err := scaffold([]string{".", "--module", "example.org/console/com10", "--dry-run"}); err != nil {
+		t.Fatal(err)
+	}
+}

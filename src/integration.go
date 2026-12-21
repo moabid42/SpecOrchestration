@@ -206,6 +206,17 @@ func integrateWithOutput(op string, dry bool, out io.Writer) error {
 				}
 			}
 		}
+		// v0.1.1 dropped the scaffold hash on downgrade without removing
+		// the file. Only recover a recognized bundle on an explicit update.
+		if op == "update" && old.Version == "0.1.1" && name == skillPath("spor-scaffold") &&
+			known == "" && !missing && history.last("spor-scaffold").Text == "" {
+			const originalScaffold = "453c197aff1cbc5dbd6041324951ccc0230ad2ed345fa266f80b8143cf676807"
+			digest := registry.Hash(source)
+			if source == wanted || digest == originalScaffold {
+				fmt.Fprintln(out, "recover", name)
+				known = digest
+			}
+		}
 		if !missing && (known == "" || registry.Hash(source) != known) {
 			return fmt.Errorf("managed file conflict in %s", name)
 		}

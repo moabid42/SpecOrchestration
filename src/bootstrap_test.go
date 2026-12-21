@@ -99,3 +99,30 @@ func TestBootstrapAutomation(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestBootstrapPreflight(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, flag := range []string{"--dry-run", "--help", "--profile"} {
+		if err := bootstrap([]string{flag}); err == nil {
+			t.Errorf("accepted %q as destination", flag)
+		}
+		if _, err := os.Stat(flag); !os.IsNotExist(err) {
+			t.Errorf("created %s", flag)
+		}
+	}
+	if err := os.WriteFile("choices.json", []byte(`[{"Topic":"go","Path":".","When":"go","Version":"1.20"}]`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	for _, dry := range []bool{true, false} {
+		args := []string{"sample", "--decisions", "choices.json"}
+		if dry {
+			args = append(args, "--dry-run")
+		}
+		if err := bootstrap(args); err == nil || !strings.Contains(err.Error(), "binding version conflict") {
+			t.Errorf("dry=%v: %v", dry, err)
+		}
+		if _, err := os.Stat("sample"); !os.IsNotExist(err) {
+			t.Fatal("wrote conflicting project")
+		}
+	}
+}

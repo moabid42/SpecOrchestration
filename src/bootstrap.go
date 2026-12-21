@@ -16,7 +16,7 @@ var goVersion = strings.TrimSpace(asset(".go-version"))
 var demoModule = "module example.local/hello\n\ngo " + goVersion + "\n"
 
 func bootstrap(a []string) error {
-	if len(a) == 0 {
+	if len(a) == 0 || a[0] == "" || strings.HasPrefix(a[0], "-") {
 		return fmt.Errorf("provide destination")
 	}
 	f := flag.NewFlagSet("bootstrap", flag.ContinueOnError)
@@ -91,6 +91,10 @@ func bootstrap(a []string) error {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
+	plan, err := profileDecisions(custom == "", extra)
+	if err != nil {
+		return err
+	}
 	fmt.Println("bootstrap", *profile, "with discovery, verification and Codex in", target)
 	if *automation {
 		fmt.Println("include Renovate and Release Please configuration")
@@ -114,7 +118,6 @@ func bootstrap(a []string) error {
 	if err = exec.Command("git", "init", "-q", "-b", "main").Run(); err != nil {
 		return err
 	}
-	plan := profileDecisions(custom == "", extra)
 	if err = plan.Commit(); err != nil {
 		return err
 	}
@@ -146,10 +149,12 @@ func bootstrap(a []string) error {
 	return finishBootstrap(stage, cwd, target)
 }
 
-func profileDecisions(goProfile bool, extra []registry.Component) registry.Plan {
+func profileDecisions(goProfile bool, extra []registry.Component) (registry.Plan, error) {
+	inv := registry.NewInventory()
 	plan := registry.Plan{}
 	choices := []registry.Component{{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"}}
 	if goProfile {
+		inv["go"] = registry.Component{Topic: "go", Path: ".", Version: goVersion, When: "go"}
 		plan["go.mod"] = demoModule
 		plan[".go-version"] = goVersion + "\n"
 		choices = append(choices,
@@ -158,8 +163,12 @@ func profileDecisions(goProfile bool, extra []registry.Component) registry.Plan 
 			registry.Component{Topic: "cli", Path: ".", Version: goVersion, When: "go.cli"},
 		)
 	}
-	plan[".engineering/decisions.json"] = registry.JSON(append(choices, extra...))
-	return plan
+	choices = append(choices, extra...)
+	if err := inv.ApplyDecisions(choices); err != nil {
+		return nil, err
+	}
+	plan[".engineering/decisions.json"] = registry.JSON(choices)
+	return plan, nil
 }
 
 func goFiles() registry.Plan {

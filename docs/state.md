@@ -63,6 +63,16 @@ Re-run discovery when adopting these inventory changes. Existing generated
 Go checkers embed a copy of the scanner and need the same inventory.go
 when updating projects that use the changed declarations.
 
+## Setup and rollback audit fixes
+
+Bootstrap validates the destination and checks new profile decisions in
+memory. Scaffold rejects reserved module names before writing. The updater
+can recover a recognized scaffold bundle left by v0.1.1. The setup and
+integration regression tests failed before repair and passed afterwards.
+Run `sh tests/smoke/migration.sh` with local release history to exercise
+both [rollback routes](../README.md#roll-back-to-v011) and compare skill
+overrides and history. Inspect the recovery preview before applying.
+
 ## Verification and resume
 
 The [verification record](verification.md#version-021) covers local tests,

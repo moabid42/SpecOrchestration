@@ -125,7 +125,11 @@ func installFixture(h skillHistory) error {
 		return err
 	}
 	plan := goFiles()
-	maps.Copy(plan, profileDecisions(true, nil))
+	decisions, err := profileDecisions(true, nil)
+	if err != nil {
+		return err
+	}
+	maps.Copy(plan, decisions)
 	if len(h) > 0 {
 		plan[projectSkills] = registry.JSON(h)
 	}
