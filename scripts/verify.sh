@@ -35,6 +35,10 @@ else
  go build -o "$tmp/spor" ./src
  "$tmp/spor" --help | grep -q 'spor context'
  "$tmp/spor" context --task "review CLI command handling" --path src --explain | grep -q 'matched prefer src go.cli'
+ "$tmp/spor" skills validate
+ "$tmp/spor" skills explain spor-implement --scope builtin | grep -q 'action implement -> skills/implementation/SKILL.md'
+ "$tmp/spor" skills test spor-implement
+ test -f docs/skills.md
  grep -Fq 'spor doctor' README.md
  test -f docs/standards.md
  cmp templates/ci/verify.yml .github/workflows/verify.yml

@@ -58,12 +58,20 @@ skills automatically. Type these prompts in Codex.
 | `$spor-fix` | Users with whitespace-only names see an empty greeting. Restore the fallback. |
 | `$spor-audit` | Review the local CLI and its installation hooks for security risks. |
 | `$spor-explain` | Explain how a greeting is built, then write docs/greeting.md with a Mermaid diagram. |
+| `$spor-improve` | spor-implement Include a command and observed result for user-visible CLI changes. |
+| `$spor-create` | spor-trace Explain how a greeting input becomes output without editing files. |
 | `$update-standard` | Remember a project rule for future tests. |
 
 Features and fixes include tests, affected docs, verification and diff
 review. Ask explicitly to include a commit. Audit reports findings and
 leaves the tree unchanged. Explanations start in plain language and
 trace the code before optionally saving a guide.
+
+To inspect a workflow, ask `$spor-explain spor-implement` or run
+`spor skills show spor-implement`. Ask `$spor-improve spor-implement`
+for suggestions. Give a specific change to have Codex draft, test and
+apply it. The [skill guide](docs/skills.md) covers inspection, personal
+and project versions, disposable exercises and undo.
 
 To resume a brainstorm, use the generated prompt in the same checkout,
 for example `$spor-implement Follow “Greeting fallback” in docs/state.md`.

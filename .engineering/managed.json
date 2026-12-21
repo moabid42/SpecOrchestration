@@ -6,14 +6,16 @@
   "Hashes": {
     ".agents/skills/spor-audit/SKILL.md": "790429e66e7b68daaf479c04bc8597b5027b4e963bf9d93658b7951d3502d2cf",
     ".agents/skills/spor-brainstorm/SKILL.md": "54a81bdb392c7c92c35e39421d4860c9fa4cb4661d3a88f732dd34dcf784a688",
-    ".agents/skills/spor-explain/SKILL.md": "940e7a475e5f9adf72a411bc50c719a87653e8ea3f17d0186b0bc28fefe5ffa0",
+    ".agents/skills/spor-create/SKILL.md": "a3e930ce91d3d7ea418ebe70e01065181f1ab41cdaced95f809648a7cbfe7df1",
+    ".agents/skills/spor-explain/SKILL.md": "bd88f691e13f17d4d58b06159b46edcb7caddc151a1556f18602eba0b314a31c",
     ".agents/skills/spor-fix/SKILL.md": "9fd15bb7ddc8bb873c59a08862408374b42b391946302bc3bcd394a5f59ccc2c",
     ".agents/skills/spor-implement/SKILL.md": "2511294934ae0b37615a23da24649ae20e9e7f1ed1a7fd2b66315694eb9cdd5d",
+    ".agents/skills/spor-improve/SKILL.md": "0a91766be643ee26c7d0dae0a15ca37fa4dfbcc5c0af1496c0a64cf304a9287c",
     ".agents/skills/update-standard/SKILL.md": "db25d02170a4139e08f9eeb2badf13d6f548882b56105e5e0f21c74afa8a9e89",
     ".engineering/commit-check.sh": "d49f983ad6b080177cd955ba49d07e781d9d57e49f0f2024003077e6d1117afb",
-    ".engineering/workflow.md": "967a95d1a1fc699ed5c884008e1fa0ad8f33c974469455faaed811171c544979",
+    ".engineering/workflow.md": "f92b65c6819c8bf295a3e564b31410d9fef9754721cd83dceda02dd1a8677520",
     ".git/hooks/commit-msg": "21c2d60450838cc8e201cf39066e57e6076ab7aa2119c958f519f15e2c9ecd8a",
     ".git/hooks/pre-commit": "5f5b6414d89e3fa16674014aabee81d59d85bddf5038928145c5267f2f2279fe",
-    "AGENTS.md": "70782546c5d6dfb6cd90a140e2b621b05b129e908688589d37e5665bd226e683"
+    "AGENTS.md": "7934a612f46f2c1e0c205273d2933dfc4c089f4916cb60f941ed217c6f48b78f"
   }
 }

@@ -45,7 +45,7 @@ func TestManagedSkills(t *testing.T) {
 	if err := exec.Command("git", "init", "-q").Run(); err != nil {
 		t.Fatal(err)
 	}
-	skills := []string{"spor-implement", "spor-fix", "spor-brainstorm", "spor-audit", "spor-explain", "update-standard"}
+	skills := []string{"spor-implement", "spor-fix", "spor-brainstorm", "spor-audit", "spor-explain", "update-standard", "spor-improve", "spor-create"}
 	first := ".agents/skills/spor-fix/SKILL.md"
 	if err := os.MkdirAll(".agents/skills/spor-fix", 0755); err != nil {
 		t.Fatal(err)

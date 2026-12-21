@@ -1,0 +1,150 @@
+# Inspect a Spor skill
+
+From a managed Git root, check which workflows are available, read their
+instructions and inspect the checklists they reference.
+
+```sh
+spor skills list
+spor skills show spor-implement
+spor skills explain spor-implement
+spor skills diff spor-implement
+spor skills validate
+```
+
+`show` prints the complete Markdown. `explain` lists the source, digest,
+literal action references, checklist paths inside the binary and references
+to other Spor skills. These are possible calls. The agent chooses which
+steps apply to a request. Run `spor skills show spor-implement --scope builtin`
+to inspect the bundled version even outside a project. A plain `diff`
+compares the bundle with the selected version.
+
+## Improve a workflow with Codex
+
+Use a bare skill name as the argument. This keeps the target separate
+from the skill handling your request.
+
+```text
+$spor-explain spor-implement How would it handle adding a greeting prefix?
+$spor-improve spor-implement What could make its final report more useful?
+$spor-improve spor-implement For user-visible CLI changes include one command and its observed output in the final report.
+$spor-create spor-trace Trace one greeting from environment input to printed output. Keep the trace read-only.
+```
+
+The first two prompts leave the project unchanged. The third revises
+the project skill. The fourth adds a new one without rebuilding Spor.
+Both edit workflows include testing and affected docs. For an existing
+rule or a new engineering requirement, use `$update-standard`. To upgrade
+the installed integration, use `spor update .`.
+
+## Preview, exercise and undo an edit
+
+Try this in a disposable managed checkout with the default implementation
+skill. Start by drafting a complete replacement outside the checkout.
+
+```sh
+draft=$(mktemp)
+spor skills show spor-implement > "$draft"
+printf '\nFor a CLI change, include a tested example in the report.\n' >> "$draft"
+spor skills test spor-implement --file "$draft"
+preview=$(spor skills diff spor-implement --file "$draft")
+printf '%s\n' "$preview"
+```
+
+Review the changed lines and exercise the behavior. Then use the same
+shell to apply the preview and inspect the resulting project version.
+
+```sh
+revision=$(printf '%s\n' "$preview" | awk '/^revision / {print $2}')
+spor skills apply spor-implement --file "$draft" --revision "$revision" --reason "Show CLI examples"
+rm "$draft"
+spor skills history spor-implement
+spor skills diff spor-implement
+spor skills validate
+```
+
+A changed draft or stale revision requires another preview. Keep one
+writer at a time. Review the managed entry in `.agents/skills/`, the
+ownership hashes in `.engineering/managed.json` and the complete revision
+history in `.engineering/skills.json` together. History retains prior
+contents, so keep secrets out of drafts and reasons. Avoid hand edits to
+any of these files. Back up any local edits before resolving conflicts.
+
+Use the change ID from apply or the last history entry to undo that
+specific change. This example assumes the edit above is still the latest.
+
+```sh
+change=$(spor skills history spor-implement | tail -1 | awk '{print $1}')
+spor skills revert spor-implement "$change"
+spor skills diff spor-implement
+```
+
+Reverting records a new change. It refuses to overwrite a later edit to
+the same skill. Undoing creation removes the managed entry if no skill
+still needs it. To release an override directly, use `--reset` in place
+of `--file FILE` for both diff and apply. A released skill follows the
+current bundle again. Project history survives uninstall for reinstall.
+When downgrading, uninstall with the newer CLI first and preserve history
+for a compatible version.
+
+## Which version will run?
+
+The default CLI scope is `project`. Use `--scope effective` to see what the
+agent should use. The first matching version wins.
+
+| Priority | Source | Storage |
+| --- | --- | --- |
+| 1 | Project override or new workflow | Shared history and managed project entry |
+| 2 | Personal override or new workflow, when enabled | Private `$SPOR_SKILLS/skills.json` |
+| 3 | Default | Bundled Markdown installed by Spor |
+
+Each override is a complete snapshot. Upgrades preserve overrides.
+If `list` reports `builtin changed`, compare `diff` with the latest bundle,
+review any new steps and apply a revised draft or reset. An older install
+may need `spor update . --dry-run` and `spor update .` before inspection.
+
+For personal versions, choose a private directory outside the checkout
+and set the variable in the environment used to launch Codex.
+
+```sh
+export SPOR_SKILLS="$HOME/.config/spor/skills"
+mkdir -p -m 700 "$SPOR_SKILLS"
+spor skills list --scope personal
+spor skills explain spor-implement --scope effective
+```
+
+Add `--scope personal` to each edit, history and undo command for this
+store. Only use personal versions in trusted projects. The managed policy
+asks the agent to read the effective version when the variable is set.
+Personal versions never populate the shared project entries. A new
+personal-only skill therefore needs an explicit request to read and
+follow `spor skills show NAME --scope effective`. Unset `SPOR_SKILLS` to
+disable personal lookup. Project requirements still apply.
+
+## What the tests cover
+
+Managed skills use one UTF-8 file. Use a lowercase hyphenated name up to
+63 characters, a plain one-line description and a nonempty body. Follow
+the [creation template](../skills/spor-create/SKILL.md) exactly. This
+deliberately small format excludes arbitrary YAML and companion scripts.
+Validation checks ownership, history, the shared workflow, literal action
+names and references such as `$spor-implement` and `$update-standard`.
+It cannot infer dependencies expressed only in prose.
+
+```sh
+spor skills test spor-implement --keep
+```
+
+The CLI installs the selected skill and referenced workflows in a new
+temporary Go project, checks the installed text, resolves its literal
+actions and checks offline evidence. It prints a suggested request and
+expected observations from [scenarios](../skills/scenarios.md). For new
+skills choose a matching request and a nearby exclusion. Omit `--keep`
+for automatic cleanup.
+
+For the behavioral check, open the printed fixture in a fresh agent session
+using the same Spor binary and unset personal configuration. Give the
+agent the request, inspect the actual diff and run `spor verify .` there.
+Compare the result with the expected observations and remove the fixture
+afterwards. This directory may contain private skill text. It provides
+test data, with no restriction on what a process can access. Review drafts
+before running them. The CLI itself never launches an AI model.

@@ -37,6 +37,32 @@ nested scopes, invalid input and offline previews. The loopback fixture
 observed zero requests during a read-only preview. The [workflow diagram](adr/002-agent-actions.md)
 rendered locally with Mermaid 11.17.2.
 
+## Skill management
+
+The [skill guide](skills.md) covers the new commands. The first failing
+cases rejected `skills list` and `diff --file`, lacked the new project
+entries and could not test a draft. The Go suite now exercises all four
+steps plus stale drafts, ownership conflicts, release of an override,
+dependent skills, symlink rejection and personal scope isolation.
+
+The previous six-skill installation upgraded in a path containing spaces.
+Repeating the update was clean. A local Codex app server discovered all
+eight enabled project entries. Each passed its disposable CLI check.
+Independent agents used the new skills in separate greeting projects.
+
+- `$spor-create` installed a read-only greeting trace, tested padded and
+  blank input and checked that a request to change behavior was excluded.
+  The generated Markdown wrapped an action across two lines. A regression
+  test reproduced the missing reference and now covers that case.
+- `$spor-improve` revised the project implementation workflow to report
+  a command and observed result on user-visible CLI changes. Its exercise
+  added a prefix and checked the report against a test-only case.
+
+Both projects passed verification and both skill changes were undone by ID.
+These exercises sample agent decisions. Repeat with representative inputs
+when changing behavior. The verification script runs the deterministic
+checks offline.
+
 ## Reversible experiment
 
 In a disposable greeting project, apply a requirement for a whitespace-only

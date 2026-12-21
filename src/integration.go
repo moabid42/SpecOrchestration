@@ -4,6 +4,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -37,6 +38,9 @@ func rootCheck() error {
 	return nil
 }
 func integrate(op string, dry bool) error {
+	return integrateWithOutput(op, dry, os.Stdout)
+}
+func integrateWithOutput(op string, dry bool, out io.Writer) error {
 	if err := rootCheck(); err != nil {
 		return err
 	}
@@ -70,12 +74,19 @@ func integrate(op string, dry bool) error {
 		".engineering/workflow.md":     asset("templates/repo/workflow.md"),
 		".engineering/commit-check.sh": asset("templates/hooks/commit-check.sh"),
 	}
-	for _, name := range []string{"update-standard", "spor-implement", "spor-fix", "spor-brainstorm", "spor-audit", "spor-explain"} {
-		file := "skills/" + name + "/SKILL.md"
-		if remove && old.Hashes[".agents/"+file] == "" {
+	skills, history, err := projectCatalog(old)
+	if err != nil {
+		return err
+	}
+	if len(history) > 0 {
+		next.Hashes[projectSkills] = registry.Hash(registry.JSON(history))
+	}
+	for name, entry := range skills {
+		file := skillPath(name)
+		if remove && old.Hashes[file] == "" {
 			continue
 		}
-		files[".agents/"+file] = asset(file)
+		files[file] = entry.text
 	}
 	if _, err := exec.Command("git", "config", "--get", "core.hooksPath").Output(); err == nil {
 		return errors.New("custom core.hooksPath detected, preserve it and reconcile hooks first")
@@ -148,9 +159,9 @@ func integrate(op string, dry bool) error {
 		plan[manifest] = registry.JSON(next)
 	}
 	for _, name := range deleted {
-		fmt.Println("remove", name)
+		fmt.Fprintln(out, "remove", name)
 	}
-	if err := plan.Commit(dry); err != nil || dry {
+	if err := plan.Write(dry, out); err != nil || dry {
 		return err
 	}
 	for _, name := range deleted {

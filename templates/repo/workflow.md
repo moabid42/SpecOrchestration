@@ -39,3 +39,28 @@ plan or requested guide, use the docs workflow on that artifact.
 5. Only when authorized, resolve `commit`. Stage just the tested change
    and its docs. Review the full staged patch and commit one coherent
    change following the checklist. Report checks and remaining risks.
+
+## Change a skill
+
+For a requested skill edit, default to the project. Only use personal scope
+on explicit request. Add `--scope personal` to each skill command then.
+Keep personal drafts, reports and history outside the project. If maintaining
+Spor's shipped defaults by request, edit `skills/NAME/SKILL.md` in the
+toolkit, test, rebuild and preview `spor update .` before syncing instead.
+
+1. For project changes resolve `implement` and `test` on the intended
+   `.agents/skills/NAME/SKILL.md` path. Never hand-edit the managed copy.
+   Run `spor skills diff NAME --file FILE` on the complete Markdown draft.
+   Check the patch for conflicts and unintended changes.
+2. Run `spor skills test NAME --file FILE --keep`. In the disposable project,
+   use the draft on a realistic example and check an adjacent failure or
+   exclusion. Adapt the printed exercise to the requested change. Inspect
+   outputs, side effects and any regression. Keep tests local, use synthetic
+   inputs, and skip external actions. Report what actually ran. Remove
+   only the disposable workspace you created after inspection.
+3. Apply the reviewed draft with `spor skills apply NAME --file FILE --revision HASH --reason "why"`
+   using the preview revision. On stale state, inspect again. Check
+   `spor skills validate`, `spor skills show NAME` and the effective source.
+   Delete your temporary draft. Report the ID and `spor skills revert NAME ID`.
+   For project edits, finish the delivery workflow above including examples,
+   verification and checkpoint. Keep personal verification in the fixture.
