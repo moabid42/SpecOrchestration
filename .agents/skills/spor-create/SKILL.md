@@ -10,7 +10,9 @@ For an idea without a creation request, stay in discussion.
 
 Define a triggering request, a nearby request that should go elsewhere,
 and an observable success case. Choose a short lowercase hyphenated name
-under 64 characters. Use `spor context --help` for available actions.
+under 64 characters. Refer to other skills by their literal dollar-prefixed
+names. Use the skill: prefix for ambiguous single-word references and brace
+shell variables. Use `spor context --help` for available actions.
 Write one self-contained Markdown file in a private temporary directory.
 Use this exact header shape and a plain one-line description starting with
 a letter. Avoid colons, hash signs and quotes in the description.
@@ -25,6 +27,6 @@ Give the agent the decisions, inputs and checks unique to this task.
 ```
 
 Keep project rules in standards. Reference existing actions, preserve user
-permissions and give the agent ownership of relevant tests and docs. Follow
-“Change a skill” in `.engineering/workflow.md` to preview, exercise and
-install it. Show a copyable invocation with the actual name.
+permissions and give the agent ownership of relevant tests and docs. For project
+entries resolve `--action implement` and `--action test`. Follow “Change a
+skill” in `.engineering/workflow.md` to preview, exercise and install it. Show a copyable invocation with the actual name.

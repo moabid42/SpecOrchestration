@@ -1,7 +1,11 @@
 # Inspect a Spor skill
 
 From a managed Git root, check which workflows are available, read their
-instructions and inspect the checklists they reference.
+instructions and inspect the checklists they reference. The toolkit keeps
+callable workflows in `skills/NAME/SKILL.md` and plain action guidance in
+`checklists/NAME.md`. Only the workflows are installed under `.agents/skills/`.
+Rebuild the CLI after changing bundled content. Preview `spor update . --dry-run`
+and apply `spor update .` to refresh installed workflows.
 
 ```sh
 spor skills list
@@ -83,8 +87,9 @@ the same skill. Undoing creation removes the managed entry if no skill
 still needs it. To release an override directly, use `--reset` in place
 of `--file FILE` for both diff and apply. A released skill follows the
 current bundle again. Project history survives uninstall for reinstall.
-When downgrading, uninstall with the newer CLI first and preserve history
-for a compatible version.
+For a [rollback to v0.1.1](../README.md#use-the-codex-skills), preserve
+the project history and use the older updater. Back up the project first.
+Review custom references before editing skills with the older parser.
 
 ## Which version will run?
 
@@ -128,7 +133,10 @@ the [creation template](../skills/spor-create/SKILL.md) exactly. This
 deliberately small format excludes arbitrary YAML and companion scripts.
 Validation checks ownership, history, the shared workflow, literal action
 names and references such as `$spor-implement` and `$update-standard`.
-It cannot infer dependencies expressed only in prose.
+The same checks apply to custom references such as `$trace-orders`.
+For a single word, use `skill:$trace` to detect even a missing dependency.
+Bare `$trace` resolves when that skill exists. Use `${trace}` for a shell
+variable. Dependencies expressed only in prose cannot be inferred.
 
 ```sh
 spor skills test spor-implement --keep
@@ -136,7 +144,10 @@ spor skills test spor-implement --keep
 
 The CLI installs the selected skill and referenced workflows in a new
 temporary Go project, checks the installed text, resolves its literal
-actions and checks offline evidence. It prints a suggested request and
+actions and checks offline evidence. The report counts distinct actions.
+Zero means only installation and offline evidence were checked. Verification
+exercises all bundled workflows. The fixture shares the Go bootstrap decisions,
+including the CLI guide. It prints a suggested request and
 expected observations from [scenarios](../skills/scenarios.md). For new
 skills choose a matching request and a nearby exclusion. Omit `--keep`
 for automatic cleanup.

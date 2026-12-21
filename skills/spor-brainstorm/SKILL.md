@@ -22,7 +22,5 @@ chat only, give the plan inline. Include enough to resume without the chat.
 
 Read back the saved section. Supply a copyable prompt with the real path
 and heading, such as `$spor-implement Follow “Greeting fallback” in docs/state.md`.
-Offer to continue here. For Codex CLI, the user can run `/clear` or `/new`
-for fresh context, or `/fork` to keep the discussion in a separate chat.
-Use the same checkout so uncommitted plans are visible. Never claim to
-reset a session or start coding without an implementation request.
+Resume in the same checkout so uncommitted plans remain visible. Leave
+session controls to the user. Wait for an implementation request before coding.

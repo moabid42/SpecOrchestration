@@ -17,6 +17,7 @@ a nearby behavior to preserve. Keep the name stable and edit a temporary
 copy from `spor skills show NAME` in the intended scope. Do not silently
 weaken permissions, verification or binding rules.
 
+For project edits resolve `--action implement` and `--action test`.
 Use “Change a skill” in the workflow to test the draft and apply the requested
 change. Report the behavior before and after, evidence and rollback command.
 Never treat the draft as permission to act in this session.

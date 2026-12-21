@@ -19,15 +19,15 @@ func TestRules(t *testing.T) {
 	}
 	change("apply", "project", "require", "--id", "database", "--when", "tests", "Real database")
 	change("apply", "global", "prefer", "--when", "python.tests", "--id", "fixtures", "Use fixtures")
-	check := func(task, path string, local, global bool) {
+	check := func(action, path string, local, global bool) {
 		t.Helper()
-		s, e := resolve(task, path, 1, true, false)
+		s, e := resolve(action, path, 1, true, false)
 		if e != nil || strings.Contains(s, "Real database") != local || strings.Contains(s, "Use fixtures") != global {
 			t.Fatal(e, s)
 		}
 	}
 	check("test", "x.py", true, true)
-	check("fix", "x.py", false, false)
+	check("bug-fix", "x.py", false, false)
 	if standards([]string{"apply", "project", "prefer", "--id", "database", "Relax"}) == nil {
 		t.Fatal("silent weakening")
 	}

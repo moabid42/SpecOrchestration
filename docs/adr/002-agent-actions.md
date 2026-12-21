@@ -10,7 +10,7 @@ distinction. Both approaches can still use the same local CLI from
 
 Codex chooses the action, target and domain terms. A project skill guides
 the conversation or change. Spor selects scoped rules and one compact
-checklist for each step. The agent interprets the results, writes tests
+checklist from `checklists/` for each step. The agent interprets the results, writes tests
 and docs, runs verification and reports the outcome.
 
 ```mermaid
@@ -31,8 +31,9 @@ flowchart TD
 For a regression in a Go test file, free text can select the test
 checklist before checking for a bug. Explicit `bug-fix` retains the Go
 test guidance and selects the defect checklist. When writing the
-regression itself, the agent requests `test`. Existing `--task` callers
-keep their original routing. The two forms are mutually exclusive.
+regression itself, the agent requests `test`. The transition release v0.1.1
+retains `--task`. Version 0.2.0 removes the classifier so every lookup has
+one explicit action. See the [migration guide](../../README.md#upgrading-from-01x).
 
 ## Consequences
 

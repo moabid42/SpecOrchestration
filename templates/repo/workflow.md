@@ -28,7 +28,11 @@ plan or requested guide, use the docs workflow on that artifact.
 2. Resolve `implement` or `bug-fix` for the affected code. For other work
    select the matching action, such as `refactor`, `dependencies` or `ci`.
    Compare reversible alternatives against the same examples.
-3. Handle tests and docs without waiting for a separate request. Resolve
+3. Handle tests and docs without waiting for a separate request. Use the
+   selected stack's native commands. For Go, inspect dependencies with
+   `go list -deps ./...`, verify modules with `go mod verify` and run
+   `go test -count=1 ./...`. Include `go test -race ./...` for refactors
+   and concurrent code where supported. Resolve
    `test` on the test path, demonstrate the expected failure, implement,
    run green and refactor. Stop repeating identical failures and record
    evidence. Resolve `docs` on affected pages, update behavior, examples

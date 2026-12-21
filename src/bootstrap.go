@@ -12,7 +12,8 @@ import (
 	"strings"
 )
 
-const demoModule = "module example.local/hello\n\ngo 1.26.12\n"
+var goVersion = strings.TrimSpace(asset(".go-version"))
+var demoModule = "module example.local/hello\n\ngo " + goVersion + "\n"
 
 func bootstrap(a []string) error {
 	if len(a) == 0 {
@@ -20,6 +21,7 @@ func bootstrap(a []string) error {
 	}
 	f := flag.NewFlagSet("bootstrap", flag.ContinueOnError)
 	dry := f.Bool("dry-run", false, "preview")
+	automation := f.Bool("automation", false, "include Renovate and Release Please configuration for a new Go project")
 	profile := f.String("profile", "go", "profile")
 	decisions := f.String("decisions", "", "extra accepted component decisions")
 	check := f.String("check-script", "", "reviewed POSIX verification script for a custom profile")
@@ -37,6 +39,9 @@ func bootstrap(a []string) error {
 	}
 	var custom string
 	if *profile != "go" {
+		if *automation {
+			return errors.New("--automation requires the go profile")
+		}
 		if len(extra) == 0 || *check == "" {
 			return errors.New("custom profile requires --decisions and --check-script")
 		}
@@ -87,6 +92,9 @@ func bootstrap(a []string) error {
 		return err
 	}
 	fmt.Println("bootstrap", *profile, "with discovery, verification and Codex in", target)
+	if *automation {
+		fmt.Println("include Renovate and Release Please configuration")
+	}
 	if *dry {
 		return nil
 	}
@@ -106,20 +114,8 @@ func bootstrap(a []string) error {
 	if err = exec.Command("git", "init", "-q", "-b", "main").Run(); err != nil {
 		return err
 	}
-	plan := registry.Plan{}
-	choices := []registry.Component{{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"}}
-	if custom == "" {
-		plan["go.mod"] = demoModule
-		plan[".go-version"] = "1.26.12\n"
-		choices = []registry.Component{
-			{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"},
-			{Topic: "github-actions", Path: ".", Version: "workflow", When: "ci"},
-			{Topic: "go-test", Path: ".", Version: "1.26.12", When: "go.tests"},
-			{Topic: "cli", Path: ".", Version: "1.26.12", When: "go.cli"},
-		}
-	}
-	plan[".engineering/decisions.json"] = registry.JSON(append(choices, extra...))
-	if err = plan.Commit(false); err != nil {
+	plan := profileDecisions(custom == "", extra)
+	if err = plan.Commit(); err != nil {
 		return err
 	}
 	if err = registry.Discover(false, false); err != nil {
@@ -138,20 +134,38 @@ func bootstrap(a []string) error {
 		}
 	} else {
 		files = goFiles()
+		if *automation {
+			files["renovate.json"] = asset("templates/ci/renovate.json")
+			files["release-please-config.json"] = asset("templates/ci/release-please-config.json")
+			files[".release-please-manifest.json"] = asset("templates/ci/manifest.json")
+		}
 	}
-	if err = files.Commit(false); err != nil {
+	if err = files.Commit(); err != nil {
 		return err
 	}
 	return finishBootstrap(stage, cwd, target)
+}
+
+func profileDecisions(goProfile bool, extra []registry.Component) registry.Plan {
+	plan := registry.Plan{}
+	choices := []registry.Component{{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"}}
+	if goProfile {
+		plan["go.mod"] = demoModule
+		plan[".go-version"] = goVersion + "\n"
+		choices = append(choices,
+			registry.Component{Topic: "github-actions", Path: ".", Version: "workflow", When: "ci"},
+			registry.Component{Topic: "go-test", Path: ".", Version: goVersion, When: "go.tests"},
+			registry.Component{Topic: "cli", Path: ".", Version: goVersion, When: "go.cli"},
+		)
+	}
+	plan[".engineering/decisions.json"] = registry.JSON(append(choices, extra...))
+	return plan
 }
 
 func goFiles() registry.Plan {
 	files := registry.Plan{
 		".github/workflows/verify.yml":       asset("templates/ci/verify.yml"),
 		".github/pull_request_template.md":   asset("templates/pull-request/review.md"),
-		"renovate.json":                      asset("templates/ci/renovate.json"),
-		"release-please-config.json":         asset("templates/ci/release-please-config.json"),
-		".release-please-manifest.json":      asset("templates/ci/manifest.json"),
 		"CHANGELOG.md":                       "# Changelog\n\n## 0.1.0\n\n- Greet a named user.\n",
 		"main.go":                            asset("profiles/go/main.go.tmpl"),
 		"internal/greeting/greeting.go":      asset("profiles/go/greeting.go.tmpl"),

@@ -25,6 +25,12 @@ app="$HOME/first app"
 spor bootstrap "$app" --profile go --dry-run
 test ! -e "$app"
 spor bootstrap "$app" --profile go
+test ! -e "$app/renovate.json"
+spor bootstrap "$HOME/automation" --profile go --automation
+test -s "$HOME/automation/renovate.json"
+test -s "$HOME/automation/release-please-config.json"
+test -s "$HOME/automation/.release-please-manifest.json"
+spor verify "$HOME/automation"
 cd "$app"
 test -z "$(git remote)"
 git switch -c feat/demo
@@ -71,6 +77,42 @@ echo '{}' > .engineering/standards/index.yaml
 reject unregistered spor standards check --offline
 git restore .engineering/standards/index.yaml
 spor verify .
+# Exercise the published creation, improvement and policy undo commands.
+cat > "$tmp/trace" <<'EOF'
+---
+name: trace-orders
+description: Explain a synthetic order.
+---
+Use --action explain on the order.
+EOF
+apply_skill() {
+ spor skills diff "$1" --file "$2" > "$tmp/preview"
+ revision=$(awk '/^revision / {print $2}' "$tmp/preview")
+ spor skills test "$1" --file "$2" > "$tmp/exercise"
+ grep -q 'Agent exercise pending' "$tmp/exercise"
+ spor skills apply "$1" --file "$2" --revision "$revision" --reason 'Test workflow' > "$tmp/applied"
+ awk '/^change ID / {print $3}' "$tmp/applied"
+}
+created=$(apply_skill trace-orders "$tmp/trace")
+spor skills show spor-explain > "$tmp/explain"
+printf '\nInvoke $trace-orders.\n' >> "$tmp/explain"
+edited=$(apply_skill spor-explain "$tmp/explain")
+spor skills explain spor-explain | grep -q 'references trace-orders'
+reject references spor skills revert trace-orders "$created"
+spor skills revert spor-explain "$edited"
+spor skills revert trace-orders "$created"
+spor skills validate
+test ! -e .agents/skills/trace-orders/SKILL.md
+spor standards diff project require --when tests --id sample 'Check the greeting' > "$tmp/rule"
+revision=$(awk '/^revision / {print $2}' "$tmp/rule")
+spor standards apply project require --when tests --id sample --revision "$revision" 'Check the greeting' > "$tmp/applied"
+change=$(awk -F'"' '/"Change":/ {print $4}' "$tmp/applied")
+spor context --action test --path "$testfile" | grep -Fq '[sample]'
+if spor context --action docs --path README.md | grep -Fq '[sample]'; then exit 1; fi
+reject confirm spor standards revert project "$change"
+spor standards revert project --confirm "$change"
+test -z "$(spor standards show project sample)"
+spor standards check --offline
 echo 'preserved' >> AGENTS.md
 spor update .
 cp AGENTS.md "$tmp/safe"
@@ -84,6 +126,10 @@ spor uninstall --scope project
 test "$(cat AGENTS.md)" = preserved
 test ! -e .git/hooks/commit-msg
 test -e main.go
+sh .engineering/commit-check.sh range HEAD
+spor install --scope project
+spor uninstall --scope project
+sh .engineering/commit-check.sh range HEAD
 git init -q "$tmp/history"
 cd "$tmp/history"
 git commit --allow-empty -qm 'bad earlier commit'

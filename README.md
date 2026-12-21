@@ -19,6 +19,29 @@ Run `go test ./...` and `tests/smoke/install.sh` to test without a user install.
 Read [standards discovery](docs/standards.md) to add a component or
 review offline coverage. Run `spor standards check --offline` before committing.
 
+## Upgrading from 0.1.x
+
+Version 0.2.0 removes `spor context --task`. Migrate scripts, personal
+instructions and project overrides to `--action` with explicit domain
+tags. For example, run `spor context --action review --tag cli --path src`.
+See [task routing](docs/standards.md#task-routing) for other examples.
+Rebuild the CLI before previewing and applying `spor update .`.
+
+For callers that still need free text, install the tagged v0.1.1 build
+alongside the current CLI. From this toolkit checkout run
+
+```sh
+legacy=$(mktemp -d)
+git archive v0.1.1 | tar -xf - -C "$legacy"
+PREFIX="$HOME/.local/spor-0.1.1" sh "$legacy/scripts/install.sh"
+"$HOME/.local/spor-0.1.1/bin/spor" --version
+```
+
+Use that separate binary only for legacy queries. Manage project upgrades
+with the current build. Remove the older installation with
+`PREFIX="$HOME/.local/spor-0.1.1" sh "$legacy/scripts/install.sh" uninstall`
+and remove the temporary source directory afterwards.
+
 ## Adopt an existing repository
 
 From its Git root after reviewing the target and existing hooks, run
@@ -42,7 +65,10 @@ Re-run project install after cloning to activate local Git hooks. Preview
 changes with `spor update . --dry-run` and apply with `spor update .`.
 Use `spor uninstall --scope project --dry-run` then remove the flag to
 remove integration. Registry decisions, rules, app code and CI stay with
-the project. An existing hook, custom hook path or edited managed block
+the project. Uninstall retains the commit checker when a GitHub workflow
+references its path. Reinstall accepts the matching retained script. Update
+previews removal of retired, unchanged managed skills. Edited copies stop
+the update and project overrides remain active. An existing hook, custom hook path or edited managed block
 stops installation. Keep a clean commit or private backup before adoption.
 
 ## Use the Codex skills
@@ -82,8 +108,10 @@ plan stays in the original checkout.
 
 See [action routing](docs/standards.md#task-routing) for CLI examples and
 [the design decision](docs/adr/002-agent-actions.md) for the workflow diagram.
-To roll back across the skill upgrade, uninstall the integration using
-the newer binary before reinstalling the previous build and its integration.
+For a rollback to v0.1.1, back up your project first. Preview and run
+`spor update .` using the v0.1.1 binary, then run `spor skills validate`
+and `spor verify .`. Check custom workflows against the older parser.
+To undo the rollback, repeat the update with the current binary.
 
 ## Start a Go application
 
@@ -95,6 +123,12 @@ spor bootstrap ../demo --profile go
 spor verify ../demo
 (cd ../demo && NAME=Ada go run .)
 ```
+
+New Go projects include verification CI and a changelog. Add `--automation`
+to the first bootstrap command and its preview to include Renovate and
+Release Please configuration. This recreates the 0.1.x template selection.
+Rerunning bootstrap preserves existing project files. It does not activate
+hosted apps or publish anything.
 
 The example prints `Hello, Ada!`. Discovery precedes source generation.
 Re-running bootstrap checks the integration without replacing application

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0
+
+### Breaking changes
+
+- Replace free-text `spor context --task` with `--action` and explicit tags. Use [v0.1.1 alongside the new CLI](README.md#upgrading-from-01x) for old callers.
+- Pass `--automation` to include Renovate and Release Please in a new Go project. Verification CI remains enabled. Existing files are preserved.
+- Update tooling that reads checklist paths to use `checklists/NAME.md`. The eight callable workflows remain under `skills/`.
+- Go callers should use `Plan.Commit()` to write or `Plan.Write(true, out)` to preview. Discovered rules ignore the retired `Check` field. Required policy checks remain enforced.
+
+### Fixes
+
+- Remove retired, unchanged managed skills on update. Preserve overrides, reject edited copies and roll back file changes after write failures.
+- Check custom skill dependencies during inspection, exercises and removal. Reject malformed action names.
+- Preserve the commit checker when retained GitHub workflows reference it.
+- Use the same CLI guidance in skill fixtures and generated Go projects. Verify all bundled workflows and report literal action counts.
+- Correct rule rollback instructions and document the limits of lockfile coverage.
+
+### Maintenance
+
+- Expand read-only audits to cover obsolete behavior and dependencies. Consolidate common delivery instructions in the workflow.
+- Derive the Go profile version from `.go-version`. Package only registry sources required by the standalone checker.
+- Remove the unused decision template and global policy placeholder. Create personal standards in an explicit private directory.
+
 ## 0.1.1
 
 - Route work through 17 explicit actions with scoped tags and checklists. Keep free-text routing for existing callers.

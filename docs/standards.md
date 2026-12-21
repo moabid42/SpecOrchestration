@@ -10,7 +10,8 @@ editing the guide and lock together. Obsolete evidence stays archived.
 The scanner walks source paths, Go modules, Python pins and simple dependency
 declarations, npm manifests, TypeScript settings and OpenAPI contracts. It
 skips hidden, generated and vendor trees and never reads lockfile bodies.
-Rechecking direct pins on every invocation also covers lockfile-only changes.
+Only changes to scanned declarations affect inventory. Use the package
+manager and review the lockfile diff to check resolved versions.
 Use `.engineering/decisions.json` for new languages, intended versions,
 complex dependency syntax and capabilities before scaffolding. For example
 
@@ -50,8 +51,12 @@ spor context --help
 ```
 
 `--action` selects exactly one checklist even on a test or Markdown file.
-`--task "review CLI command handling"` remains available for free-text
-classification. Use one form at a time. Neither form starts Codex.
+Version 0.2.0 removes free-text classification. Replace
+`--task "review CLI command handling"` with `--action review --tag cli`.
+For a client retry, use `--action implement --tag retry`. Supply any
+custom trigger words explicitly. Legacy callers can use a separate
+[0.1.1 installation](../README.md#upgrading-from-01x) during migration.
+The command never starts Codex.
 
 The action name is a trigger term. `test` adds `tests`. Paths supply
 language, test, workflow and Markdown tags. For `docs` and `commit`,
@@ -69,7 +74,7 @@ missing API, list, pagination and retry topics in topics.json.
 
 Each invocation scans once. The `brainstorm`, `audit` and `explain` actions
 resolve offline in memory, including any newly selected topics. Other
-actions and free-text tasks can persist discovery. The `--explain` flag
+actions can persist discovery. The `--explain` flag
 traces selection for any action. `--action explain` retrieves the checklist
 for explaining a project concept.
 
@@ -99,12 +104,20 @@ Use `--reason` for rationale and `--check exists:relative/path` for a required
 artifact. Preferences never block verification. Set Conflict in overrides.yaml
 to record an unresolved binding decision. Resolve it explicitly before work.
 The index references immutable wording in rules/. History keeps prior wording.
+Only override policies enforce `Check`. Older discovered entries with an unused
+`Check` field still load and drop the field on rewrite. Put required file checks
+in project overrides and test them with `spor standards check --offline`.
 
-For personal rules, explicitly set `export SPOR_STANDARDS="$PWD/standards"`
-in this checkout before navigating to another project. Use
-`spor standards apply global prefer --when python.tests "Use pytest fixtures."`.
-Point this variable only at a trusted personal repository. No copies are
-pinned. All opted-in sessions use the live index on the next context call.
+For personal rules, opt in with a trusted private directory outside the
+project. Existing directories still work. The first edit creates the index.
+
+```sh
+export SPOR_STANDARDS="$HOME/.config/spor/standards"
+mkdir -p -m 700 "$SPOR_STANDARDS"
+spor standards apply global prefer --when python.tests "Use pytest fixtures."
+```
+
+No copies are pinned. All opted-in sessions use the live index on the next context call.
 Restart Codex after changing its launch environment.
 
 Shell scripts select the reviewed POSIX quoting guide. Workflow paths and

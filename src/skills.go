@@ -22,8 +22,22 @@ Use --scope project (default) or personal. Read with --scope builtin or effectiv
 
 var skillName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 var descriptionStart = regexp.MustCompile(`^[a-zA-Z]`)
-var actionRef = regexp.MustCompile(`--action(?:\s+|=)([a-z0-9_-]+)`)
-var skillRef = regexp.MustCompile(`\$(spor-[a-z0-9-]+|update-standard)\b`)
+var actionRef = regexp.MustCompile(`--action(?:\s+|=)([a-zA-Z0-9_/-]+(?:\.[a-zA-Z0-9_-]+)*)`)
+var skillRef = regexp.MustCompile(`(skill:)?\$([a-z0-9]+(?:-[a-z0-9]+)*)\b`)
+
+// A hyphenated name is unambiguous. Single words can also be shell
+// variables. Accept explicit skill:$name and existing catalog entries.
+func (c catalog) dependencies(text string) []string {
+	found := map[string]bool{}
+	for _, m := range skillRef.FindAllStringSubmatch(text, -1) {
+		name := m[2]
+		_, known := c[name]
+		if m[1] != "" || strings.Contains(name, "-") || known {
+			found[name] = true
+		}
+	}
+	return registry.Keys(found)
+}
 
 func skillPath(name string) string { return ".agents/skills/" + name + "/SKILL.md" }
 
@@ -35,7 +49,7 @@ func builtinSkills() map[string]string {
 	}
 	for _, d := range dirs {
 		name := d.Name()
-		if d.IsDir() && (strings.HasPrefix(name, "spor-") || name == "update-standard") {
+		if d.IsDir() {
 			result[name] = asset("skills/" + name + "/SKILL.md")
 		}
 	}
@@ -73,7 +87,7 @@ func (c catalog) validate(name string) (string, error) {
 			return "", fmt.Errorf("%s: unknown action %s", name, a)
 		}
 	}
-	for _, dep := range references(skillRef, lines[4]) {
+	for _, dep := range c.dependencies(lines[4]) {
 		if _, ok := c[dep]; !ok {
 			return "", fmt.Errorf("%s: missing skill %s", name, dep)
 		}
@@ -196,9 +210,9 @@ func (store skillStore) inspect(op, name string) error {
 				fmt.Println("entry", skillPath(n), "workflow .engineering/workflow.md")
 			}
 			for _, a := range references(actionRef, s.text) {
-				fmt.Printf("action %s -> skills/%s/SKILL.md\n", a, actions[a])
+				fmt.Printf("action %s -> %s\n", a, checklistPath(actions[a]))
 			}
-			for _, dep := range references(skillRef, s.text) {
+			for _, dep := range c.dependencies(s.text) {
 				if dep != n {
 					fmt.Println("references", dep)
 				}

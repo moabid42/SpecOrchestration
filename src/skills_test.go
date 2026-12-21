@@ -272,3 +272,44 @@ func TestUnownedSkillHistory(t *testing.T) {
 		t.Fatal("accepted unowned history file")
 	}
 }
+
+func TestCustomSkillReferences(t *testing.T) {
+	for _, name := range []string{"trace-orders", "trace"} {
+		t.Run(name, func(t *testing.T) {
+			skillProject(t)
+			id := applySkill(t, "project", name, strings.Replace(migration, "spor-migrate", name, 1))
+			caller := "spor-guide"
+			body := strings.Replace(migration, "spor-migrate", caller, 1) + "Run $" + name + ". Shell example: echo $HOME ${name} $1.\n"
+			applySkill(t, "project", caller, body)
+			h, e := readStore(t, "project").catalog.fixtureHistory(caller)
+			if e != nil || h.last(name).Text == "" {
+				t.Error("fixture omitted dependency", e)
+			}
+			if e := skillsCommand([]string{"revert", name, id}); e == nil {
+				t.Error("orphaned dependent")
+			}
+		})
+	}
+}
+
+func TestFixtureMatchesGoProfile(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("SPOR_LIBRARY", "")
+	t.Setenv("SPOR_STANDARDS", "")
+	if err := installFixture(nil); err != nil {
+		t.Fatal(err)
+	}
+	got := runContext(t, "--action", "audit", "--tag", "cli", "--path", "main.go")
+	if !strings.Contains(got, "[cli]") {
+		t.Fatal(got)
+	}
+}
+
+func TestMalformedActionReferences(t *testing.T) {
+	for _, a := range []string{"Foo", "docs.unlisted", "fix/bug"} {
+		c := catalog{"spor-migrate": {text: migration + "Run --action " + a + " now."}}
+		if _, e := c.validate("spor-migrate"); e == nil {
+			t.Errorf("accepted %q", a)
+		}
+	}
+}
