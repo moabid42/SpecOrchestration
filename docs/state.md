@@ -22,6 +22,22 @@ on top of v0.2.0 (`0b5116e`). See the [changelog](../CHANGELOG.md) and
 - Keep the Go toolchain pin and the reviewed evidence aligned. See
   [ADR 001](adr/001-local-go-cli.md).
 
+## Architecture documentation
+
+The [architecture guide](architecture.md) traces a CLI test lookup through
+the registry, explains write behavior and distinguishes local Git hooks
+from verification and CI. The README, skills and standards guides link
+to it. The separate GitHub wiki has a companion walkthrough and updated
+0.2.x setup, context, standards and recovery pages.
+
+Clean builds of 0.2.0 (`0b5116e`) and 0.2.1 (`d9cadea`) returned the
+documented CLI, Go and Go test guidance plus the explanation checklist.
+Removing the CLI tag excluded the parsing guide. Reviewed the examples
+against the code, rendered both Mermaid diagrams and checked links.
+Go tests, the offline check and `spor verify .` passed locally.
+When updating the wiki, check the version on the default branch before
+removing the 0.2.1 labels for scaffold and read-only product discovery.
+
 ## Verification and resume
 
 The [verification record](verification.md#version-021) covers local tests,

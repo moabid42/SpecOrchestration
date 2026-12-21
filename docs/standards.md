@@ -39,6 +39,10 @@ independent proof of authorship. Conflicting summaries block adoption.
 
 ## Task routing
 
+See [the request trace](architecture.md#trace-one-request) for a worked
+example and [command side effects](architecture.md#when-files-change)
+before running a lookup in a checkout you want to keep unchanged.
+
 Choose one action per component and step. The agent identifies the intent
 and supplies the action directly. Try these from the Spor checkout.
 
@@ -72,9 +76,13 @@ and `--tag retry` for client retries. Both server and retry imply API
 contract coverage. Pagination adds the list term. The resolver discovers
 missing API, list, pagination and retry topics in topics.json.
 
+For each discovered topic, the closest enclosing scope wins **before**
+Spor evaluates its trigger. If the closest rule requires `python.tests`
+and only `python` matches, Spor skips the topic even if a parent has a
+broader rule. Check the path and trigger in `--show-excluded`.
+
 Each invocation scans once. The `brainstorm`, `product-discovery`, `audit` and
-`explain` actions
-resolve offline in memory, including any newly selected topics. Other
+`explain` actions resolve offline in memory, including new topics. Other
 actions can persist discovery. The `--explain` flag
 traces selection for any action. `--action explain` retrieves the checklist
 for explaining a project concept.

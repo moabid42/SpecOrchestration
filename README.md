@@ -1,6 +1,18 @@
 # SpecOrchestration
 
-Use `spor` to manage scoped engineering guidance for coding agents.
+`spor` is a local CLI that gives coding agents the engineering rules
+for a specific change. The agent chooses an action and a file. Spor
+returns the relevant project guidance and one checklist, then exits.
+
+| I want to… | Start here |
+| --- | --- |
+| See what runs and which files can change | [Architecture and execution](docs/architecture.md) |
+| Set up a checkout | [Install](#install-the-cli) · [Adopt a repository](#adopt-an-existing-repository) · [Start a Go app](#start-a-go-application) |
+| Follow a task from idea to verification | [Codex skills](#use-the-codex-skills) · [Project wiki](https://github.com/moabid42/SpecOrchestration/wiki) |
+| Diagnose a missing rule | [Trace selection](docs/standards.md#task-routing) · [Check evidence](docs/standards.md) |
+
+## Install the CLI
+
 From this checkout with Go 1.26.12 and Git on macOS or Linux, run
 
 ```sh
@@ -16,8 +28,17 @@ Run `./scripts/install.sh uninstall` with the same prefix to remove the binary.
 For rollback, rebuild a previous reviewed checkout using the same installer.
 Run `go test ./...` and `tests/smoke/install.sh` to test without a user install.
 
-Read [standards discovery](docs/standards.md) to add a component or
-review offline coverage. Run `spor standards check --offline` before committing.
+Try a read-only lookup at the root of this checkout.
+
+```sh
+spor context --action explain --path src/context_test.go --tag cli --explain
+```
+
+Look for the CLI, Go and Go test guides followed by the explanation
+checklist. The file selects testing guidance while the action selects
+the checklist. [Follow this request through the code](docs/architecture.md#trace-one-request)
+or [review offline coverage](docs/standards.md) with
+`spor standards check --offline` before committing.
 
 ## Upgrading from 0.2.0
 

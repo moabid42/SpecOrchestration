@@ -1,5 +1,8 @@
 # Inspect a Spor skill
 
+For an example of how a skill, a checklist and the project registry work
+together, see [Architecture and execution](architecture.md).
+
 From a managed Git root, check which workflows are available, read their
 instructions and inspect the checklists they reference. The toolkit keeps
 callable workflows in `skills/NAME/SKILL.md` and plain action guidance in
