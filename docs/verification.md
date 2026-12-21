@@ -1,0 +1,60 @@
+# Local verification record
+
+Tested on macOS arm64 with Git, zsh, Codex CLI 0.179.0 and Go 1.26.12.
+The [README](../README.md) contains install, adoption and rollback commands.
+Use [automation](automation.md) to reproduce the disposable suites.
+
+| Area | Local result |
+| --- | --- |
+| Source build and user installation | Passed in a temporary home and user prefix. Reinstallation and rollback preserved unrelated files. A modified binary blocked replacement and removal. |
+| Native and installed verification | Passed gofmt, vet, tests, race detector, coverage, build, example and architecture gates. Toolkit statement coverage was 69.1%. |
+| Discovery | Seven verified entries with no pending research. A live official Go release page matched the reviewed digest. Loopback TLS evidence was fetched once across two runs. Unofficial, conflicting, stale and offline sources were tested. |
+| Scope changes | Added a synthetic framework to a service and changed its version. The stable scoped rule changed, unrelated evidence and overrides stayed intact, and CLI context excluded it. |
+| Resolver | All six mixed-stack cases passed. A read probe and sentinel checked isolation. Tiny budgets retained required rules. |
+| Rule changes | Project-only requirements, personal Python-test preferences, stale revisions, binding conflicts and inverse history passed. |
+| Clean application | The sample printed `Hello, Ada!` and measured 80% statement coverage. Deliberately broken tests, formatting, docs, architecture and registry checks failed as expected. Repair restored passing verification. |
+| Git | Invalid, two-sentence, body and trailer messages failed. A valid commit succeeded. Range validation detected a bad earlier commit. |
+| Scanners | actionlint, Gitleaks history scan and govulncheck passed. A synthetic match was detected and redacted. |
+| Host | A fresh Codex process sent the policy, resolver instruction and skill metadata to an isolated loopback request recorder. The Go guide and handoff were absent. No model generated a response. |
+| External services | Hosted CI, repository protection, GitHub Apps, publishing and deployment are unverified and inactive in this setup. |
+
+## Reversible experiment
+
+In a disposable greeting project, apply a requirement for a whitespace-only
+test. Compare trimming ASCII spaces with `strings.TrimSpace` using the
+same tab-containing input. The first implementation returned a tab inside
+the greeting. The second returned the documented fallback. Keep the second,
+add the regression and update the docs. The isolated project passed after
+the change. An inverse policy edit removed the test requirement without
+changing the product code.
+
+## Context example
+
+`spor context --task "review CLI command handling" --path src --explain --show-excluded`
+selected flag handling, Go formatting and code review at approximately
+104 of 1,200 guidance tokens. It excluded commits, documentation, CI, Go
+tests and shell. The separate project instruction file measured 850 bytes
+with markers. Host framing and skill metadata are outside that estimate.
+
+## Implementation commits
+
+The raw-message audit is reproducible with
+`sh .engineering/commit-check.sh range deb41cf..HEAD`. The following
+implementation history precedes the final handover documentation.
+
+```text
+0f19c83 feat(cli): build and install spor with local diagnostics
+737ed90 feat(standards): discover components and verify local guidance offline
+558d937 feat(context): select scoped guidance and action checklists
+4f8d0b9 feat(standards): track and reverse scoped policy changes
+dd02265 build(go): pin the patched Go toolchain for local builds
+26896e3 feat(codex): manage project instructions and Git hooks safely
+ff97fd6 feat(bootstrap): scaffold and verify a standalone Go application
+f055fbc ci: verify Go projects and audit every proposed commit
+3d25494 test(lifecycle): exercise clean installs and isolated failure cases
+9217f5b feat(standards): verify shell and workflow guidance alongside Go
+f2ef2eb feat(bootstrap): discover custom stacks before installing project checks
+4e262da fix(context): exclude unrelated discovery output from task prompts
+dc9ae0f fix(standards): block conflicting policy changes before activation
+95e8dd9 chore(git): ignore private handoffs and local build artifacts
+```

@@ -2,4 +2,9 @@
 
 ## 0.1.0
 
-- Build and install spor from source and diagnose local prerequisites.
+- Build and install spor from source with a local SHA-256 receipt.
+- Discover project standards, check evidence offline and select task guidance.
+- Review, apply and reverse scoped policy changes with history.
+- Install project-local Codex instructions and Git hooks with conflict checks.
+- Bootstrap a tested Go application or a custom verification adapter.
+- Audit raw commit ranges and run local and CI verification.

@@ -69,3 +69,6 @@ floor plus a separately executed application example. Run the same script
 from a clean checkout before installation.
 
 See [automation and release controls](docs/automation.md) for tool status, upgrades and hosted checks.
+
+See the [local verification record](docs/verification.md) for tested behavior,
+scope limitations and the implementation history.
