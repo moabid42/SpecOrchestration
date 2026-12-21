@@ -14,9 +14,9 @@ import (
 type reference struct{ source, section, kind, text string }
 
 var references = map[string]reference{
-	"go":         {"https://pkg.go.dev/cmd/gofmt@go1.25.2", "Usage", "maintainer", "Format Go files with gofmt. Keep unrelated code intact."},
-	"go-test":    {"https://pkg.go.dev/testing@go1.25.2", "Overview", "maintainer", "Put Test functions in _test.go files and run go test ./...."},
-	"cli":        {"https://pkg.go.dev/flag@go1.25.2#FlagSet.Parse", "Parsing", "maintainer", "Isolate command flags and report invalid input to the caller."},
+	"go":         {"https://pkg.go.dev/cmd/gofmt@go1.26.12", "Usage", "maintainer", "Format Go files with gofmt. Keep unrelated code intact."},
+	"go-test":    {"https://pkg.go.dev/testing@go1.26.12", "Overview", "maintainer", "Put Test functions in _test.go files and run go test ./...."},
+	"cli":        {"https://pkg.go.dev/flag@go1.26.12#FlagSet.Parse", "Parsing", "maintainer", "Isolate command flags and report invalid input to the caller."},
 	"commits":    {"https://www.conventionalcommits.org/en/v1.0.0/#specification", "Specification", "specification + project", "Use type, optional scope and breaking marker, then a short description. Our project additionally requires one imperative line without a final period, body or trailers."},
 	"docs":       {"project", "Documentation", "convention", "Keep examples executable and update setup, configuration and rollback instructions with behavior."},
 	"python":     {"https://peps.python.org/pep-0008/", "Consistency", "maintainer", "Follow PEP 8 and compatible local formatter settings. Preserve public behavior."},
@@ -81,7 +81,7 @@ func research(c Component) (reference, string, string, error) {
 	ref := references[c.Topic]
 	switch c.Topic {
 	case "go", "go-test", "cli":
-		if c.Version != "1.25.2" {
+		if c.Version != "1.26.12" {
 			ref = reference{}
 		}
 	case "pytest":

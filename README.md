@@ -1,7 +1,7 @@
 # SpecOrchestration
 
 Use `spor` to manage scoped engineering guidance for coding agents.
-From this checkout with Go 1.25.2 and Git on macOS or Linux, run
+From this checkout with Go 1.26.12 and Git on macOS or Linux, run
 
 ```sh
 ./scripts/install.sh

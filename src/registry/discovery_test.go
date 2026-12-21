@@ -13,7 +13,7 @@ func put(t *testing.T, p, s string) {
 }
 func TestDiscovery(t *testing.T) {
 	t.Chdir(t.TempDir())
-	put(t, "go.mod", "module example\n\ngo 1.25.2\n")
+	put(t, "go.mod", "module example\n\ngo 1.26.12\n")
 	if err := Discover(false, false); err != nil {
 		t.Fatal(err)
 	}

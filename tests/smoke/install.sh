@@ -2,7 +2,7 @@
 set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-export GOCACHE="$(go env GOCACHE)" HOME="$tmp/home" PREFIX="$tmp/local prefix"
+export GOMODCACHE="$(go env GOMODCACHE)" GOCACHE="$(go env GOCACHE)" HOME="$tmp/home" PREFIX="$tmp/local prefix"
 mkdir "$HOME"
 ./scripts/install.sh
 bin="$PREFIX/bin/spor"

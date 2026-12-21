@@ -25,7 +25,7 @@ tmp=$(mktemp -d "$dir/.build.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 revision=$(git rev-parse --short=12 HEAD 2>/dev/null || echo source)
 if [ -n "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then revision="$revision-dirty"; fi
-GOTOOLCHAIN=local go build -mod=readonly -trimpath -buildvcs=false -ldflags "-X main.revision=$revision" -o "$tmp/spor" ./src
+GOTOOLCHAIN="go$(cat .go-version)" go build -mod=readonly -trimpath -buildvcs=false -ldflags "-X main.revision=$revision" -o "$tmp/spor" ./src
 "$tmp/spor" --version
 digest "$tmp/spor" > "$tmp/receipt"
 mv "$tmp/spor" "$bin"

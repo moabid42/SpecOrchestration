@@ -24,3 +24,11 @@ custom hook was detected. Use a sequential file-based workflow because GSD
 is absent and installing its agent runtime would add an external integration.
 Use public official references only and keep code local. Hosted CI and
 publishing require separate activation.
+
+## Toolchain revision
+
+A govulncheck scan reported reachable standard-library advisories with
+1.25.2. Move to Go 1.26.12 through the official toolchain cache. Reviewed
+[compatibility](https://go.dev/doc/go1.26) and repeated all three go doc
+queries at that pin. Guidance is unchanged. For upgrades change both pins,
+review discovery evidence and run the installer smoke test and scanner.
