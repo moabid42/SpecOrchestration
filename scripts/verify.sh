@@ -34,7 +34,7 @@ if [ -f .engineering/check/main.go ]; then
 else
  go build -o "$tmp/spor" ./src
  "$tmp/spor" --help | grep -q 'spor context'
- "$tmp/spor" context --task "review CLI command handling" --path src --explain | grep -q 'matched prefer src go.cli'
+ "$tmp/spor" context --action review --tag cli --path src --explain | grep -q 'matched prefer src go.cli'
  "$tmp/spor" skills validate
  "$tmp/spor" skills explain spor-implement --scope builtin | grep -q 'action implement -> checklists/implementation.md'
  "$tmp/spor" skills list --scope builtin > "$tmp/skills"

@@ -51,8 +51,12 @@ spor context --help
 ```
 
 `--action` selects exactly one checklist even on a test or Markdown file.
-`--task "review CLI command handling"` remains available for free-text
-classification. Use one form at a time. Neither form starts Codex.
+Version 0.2.0 removes free-text classification. Replace
+`--task "review CLI command handling"` with `--action review --tag cli`.
+For a client retry, use `--action implement --tag retry`. Supply any
+custom trigger words explicitly. Legacy callers can use a separate
+[0.1.1 installation](../README.md#upgrading-from-01x) during migration.
+The command never starts Codex.
 
 The action name is a trigger term. `test` adds `tests`. Paths supply
 language, test, workflow and Markdown tags. For `docs` and `commit`,
@@ -70,7 +74,7 @@ missing API, list, pagination and retry topics in topics.json.
 
 Each invocation scans once. The `brainstorm`, `audit` and `explain` actions
 resolve offline in memory, including any newly selected topics. Other
-actions and free-text tasks can persist discovery. The `--explain` flag
+actions can persist discovery. The `--explain` flag
 traces selection for any action. `--action explain` retrieves the checklist
 for explaining a project concept.
 

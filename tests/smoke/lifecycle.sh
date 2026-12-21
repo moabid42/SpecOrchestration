@@ -25,6 +25,12 @@ app="$HOME/first app"
 spor bootstrap "$app" --profile go --dry-run
 test ! -e "$app"
 spor bootstrap "$app" --profile go
+test ! -e "$app/renovate.json"
+spor bootstrap "$HOME/automation" --profile go --automation
+test -s "$HOME/automation/renovate.json"
+test -s "$HOME/automation/release-please-config.json"
+test -s "$HOME/automation/.release-please-manifest.json"
+spor verify "$HOME/automation"
 cd "$app"
 test -z "$(git remote)"
 git switch -c feat/demo

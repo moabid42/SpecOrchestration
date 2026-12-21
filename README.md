@@ -19,6 +19,29 @@ Run `go test ./...` and `tests/smoke/install.sh` to test without a user install.
 Read [standards discovery](docs/standards.md) to add a component or
 review offline coverage. Run `spor standards check --offline` before committing.
 
+## Upgrading from 0.1.x
+
+Version 0.2.0 removes `spor context --task`. Migrate scripts, personal
+instructions and project overrides to `--action` with explicit domain
+tags. For example, run `spor context --action review --tag cli --path src`.
+See [task routing](docs/standards.md#task-routing) for other examples.
+Rebuild the CLI before previewing and applying `spor update .`.
+
+For callers that still need free text, install the tagged v0.1.1 build
+alongside the current CLI. From this toolkit checkout run
+
+```sh
+legacy=$(mktemp -d)
+git archive v0.1.1 | tar -xf - -C "$legacy"
+PREFIX="$HOME/.local/spor-0.1.1" sh "$legacy/scripts/install.sh"
+"$HOME/.local/spor-0.1.1/bin/spor" --version
+```
+
+Use that separate binary only for legacy queries. Manage project upgrades
+with the current build. Remove the older installation with
+`PREFIX="$HOME/.local/spor-0.1.1" sh "$legacy/scripts/install.sh" uninstall`
+and remove the temporary source directory afterwards.
+
 ## Adopt an existing repository
 
 From its Git root after reviewing the target and existing hooks, run
@@ -98,6 +121,12 @@ spor bootstrap ../demo --profile go
 spor verify ../demo
 (cd ../demo && NAME=Ada go run .)
 ```
+
+New Go projects include verification CI and a changelog. Add `--automation`
+to the first bootstrap command and its preview to include Renovate and
+Release Please configuration. This recreates the 0.1.x template selection.
+Rerunning bootstrap preserves existing project files. It does not activate
+hosted apps or publish anything.
 
 The example prints `Hello, Ada!`. Discovery precedes source generation.
 Re-running bootstrap checks the integration without replacing application

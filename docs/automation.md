@@ -11,6 +11,11 @@
 | Release Please | Manifest only. No write workflow. Review release PR, version and changelog together before enabling any release. |
 | Containers, deployment, other language suites | Unnecessary for a local Go CLI. No production service or migrations. |
 
+The toolkit keeps these configurations for maintenance. New Go applications
+only receive Renovate and Release Please files with
+`spor bootstrap ../demo --profile go --automation`. Existing projects keep
+their choices on update. The verification workflow is included either way.
+
 The intended GitHub ruleset requires pull requests, the **Verify** status
 from GitHub Actions and an up-to-date branch. Check actual run names and
 permissions on a hosted PR before enabling protection. Audit full history

@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	assets "specorchestration"
 	"specorchestration/src/registry"
 	"strings"
@@ -26,54 +25,6 @@ func (t tags) matches(when string) bool {
 }
 func inside(path, dir string) bool {
 	return dir == "." || path == dir || strings.HasPrefix(path, dir+"/")
-}
-
-func intent(task, path string) (tags, string) {
-	task = strings.ToLower(task)
-	has := func(re string) bool { return regexp.MustCompile(`\b(` + re + `)\b`).MatchString(task) }
-	if has("commit|committing") {
-		return tags{"commit": true}, "commits"
-	}
-	t := tags{}
-	for _, word := range strings.FieldsFunc(task, func(r rune) bool { return r < 'a' || r > 'z' }) {
-		t[word] = true
-	}
-	if strings.HasSuffix(path, ".md") || has("docs|readme|documentation") {
-		return tags{"docs": true}, "documentation"
-	}
-	pathTags(t, path)
-	t["ci"] = t["ci"] || has("ci|workflow")
-	t["tests"] = t["tests"] || has("test|tests|testing|pytest")
-	t["retry"] = has("retry|retries")
-	t["api"] = has("rest|api|endpoint|pagination|paginated") || t["retry"]
-	t["server"] = t["api"] && !has("client|retry|retries")
-	t["pagination"] = has("pagination|paginated")
-	t["list"] = has("collection|list") || t["pagination"]
-	switch {
-	case has("discover standards|standards discovery"):
-		return t, "discover-standards"
-	case has("new product|product discovery|new project"):
-		return t, "product-discovery"
-	case has("bootstrap"):
-		return t, "bootstrap"
-	case has("architecture|architectural"):
-		return t, "architecture-review"
-	case has("review"):
-		return t, "code-review"
-	case has("refactor|refactoring"):
-		return t, "refactoring"
-	case has("dependency|dependencies"):
-		return t, "dependencies"
-	case t["ci"]:
-		return t, "ci-setup"
-	case has("release"):
-		return t, "release-preparation"
-	case t["tests"]:
-		return t, "writing-tests"
-	case has("fix|bug|defect"):
-		return t, "bug-fixes"
-	}
-	return t, ""
 }
 
 // Register only requested domains under the closest observed component.
@@ -123,10 +74,10 @@ func cover(t tags, path string, readOnly bool) (registry.Discovery, error) {
 }
 
 type contextRequest struct {
-	task, action, path string
-	extra              []string
-	budget             int
-	explain, excluded  bool
+	action, path      string
+	extra             []string
+	budget            int
+	explain, excluded bool
 }
 
 func (q contextRequest) resolve() (string, error) {
@@ -134,20 +85,12 @@ func (q contextRequest) resolve() (string, error) {
 	if !filepath.IsLocal(path) || q.budget < 1 {
 		return "", fmt.Errorf("require relative path and positive budget")
 	}
-	var t tags
-	var skill string
-	if q.action != "" {
-		var err error
-		t, err = actionTags(q.action, path, q.extra)
-		if err != nil {
-			return "", err
-		}
-		skill = actions[q.action]
-	} else {
-		if strings.TrimSpace(q.task) == "" || len(q.extra) > 0 {
-			return "", fmt.Errorf("provide --action NAME [--tag TERM] or --task TEXT")
-		}
-		t, skill = intent(q.task, path)
+	if q.action == "" {
+		return "", fmt.Errorf("provide --action NAME, see spor context --help")
+	}
+	t, err := actionTags(q.action, path, q.extra)
+	if err != nil {
+		return "", err
 	}
 	readOnly := q.action == "brainstorm" || q.action == "audit" || q.action == "explain"
 	d, err := cover(t, path, readOnly)
@@ -213,15 +156,14 @@ func (q contextRequest) resolve() (string, error) {
 	if err := selectRules(t, emit); err != nil {
 		return "", err
 	}
-	if skill != "" {
-		file := checklistPath(skill)
-		b, e := assets.Assets.ReadFile(file)
-		if e != nil {
-			return "", e
-		}
-		emit(skill+" checklist", "action", file, string(b))
+	checklist := actions[q.action]
+	file := checklistPath(checklist)
+	body, err := assets.Assets.ReadFile(file)
+	if err != nil {
+		return "", err
 	}
-	if skill == "commits" {
+	emit(checklist+" checklist", "action", file, string(body))
+	if q.action == "commit" {
 		diff, e := exec.Command("git", "diff", "--cached", "--stat").Output()
 		if e != nil {
 			return "", e
@@ -241,23 +183,26 @@ func resolveContext(a []string) (string, error) {
 	f := flag.NewFlagSet("context", flag.ContinueOnError)
 	var q contextRequest
 
-	selector := func(dest *string) func(string) error {
-		return func(value string) error {
-			if q.action != "" || q.task != "" || strings.TrimSpace(value) == "" {
-				return fmt.Errorf("provide exactly one --action or --task")
-			}
-			*dest = value
-			return nil
+	f.Func("action", "one of "+strings.Join(registry.Keys(actions), ", "), func(value string) error {
+		if q.action != "" || strings.TrimSpace(value) == "" {
+			return fmt.Errorf("provide exactly one --action")
 		}
-	}
-	f.Func("action", "one of "+strings.Join(registry.Keys(actions), ", "), selector(&q.action))
-	f.Func("task", "infer action from free text", selector(&q.task))
+		q.action = value
+		return nil
+	})
 	f.Func("tag", "additional trigger term for --action (repeatable)", func(value string) error { q.extra = append(q.extra, value); return nil })
 	f.StringVar(&q.path, "path", ".", "target")
 	f.IntVar(&q.budget, "budget", 1200, "soft token target")
 	f.BoolVar(&q.explain, "explain", false, "trace matches")
 	f.BoolVar(&q.excluded, "show-excluded", false, "trace exclusions")
 	if err := f.Parse(a); err != nil {
+		if err != flag.ErrHelp {
+			for _, arg := range a {
+				if key, _, _ := strings.Cut(arg, "="); key == "--task" || key == "-task" {
+					return "", fmt.Errorf("--task was removed in 0.2.0. Use --action NAME with optional --tag terms or use v0.1.1 for free-text routing")
+				}
+			}
+		}
 		return "", err
 	}
 	if f.NArg() != 0 {

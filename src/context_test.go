@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-func resolve(task, path string, budget int, explain, excluded bool) (string, error) {
-	return contextRequest{task: task, path: path, budget: budget, explain: explain, excluded: excluded}.resolve()
+func resolve(action, path string, budget int, explain, excluded bool, extra ...string) (string, error) {
+	return contextRequest{action: action, extra: extra, path: path, budget: budget, explain: explain, excluded: excluded}.resolve()
 }
 
 func TestMixed(t *testing.T) {
@@ -28,17 +28,17 @@ func TestMixed(t *testing.T) {
 	}
 	prior := readGuide
 	defer func() { readGuide = prior }()
-	for _, tc := range []struct{ task, path, want, exclude string }{
-		{"fix rounding", "backend/pricing.py", "python", "api tests pytest docs commits"},
-		{"write regression test", "backend/test_pricing.py", "python pytest writing-tests", "api docs commits"},
-		{"design paginated REST collection", "backend/orders.py", "python api list pagination contract", "pytest docs commits retry"},
-		{"change client retry", "backend/client.py", "python retry contract", "api list pagination pytest"},
-		{"edit README wording", "README.md", "docs documentation", "python pytest api commits"},
-		{"commit staged work", "backend/pricing.py", "commits", "python api docs pytest"},
+	for _, tc := range []struct{ action, tags, path, want, exclude string }{
+		{"bug-fix", "", "backend/pricing.py", "python", "api tests pytest docs commits"},
+		{"test", "", "backend/test_pricing.py", "python pytest writing-tests", "api docs commits"},
+		{"implement", "server pagination", "backend/orders.py", "python api list pagination contract", "pytest docs commits retry"},
+		{"implement", "retry", "backend/client.py", "python retry contract", "api list pagination pytest"},
+		{"docs", "", "README.md", "docs documentation", "python pytest api commits"},
+		{"commit", "", "backend/pricing.py", "commits", "python api docs pytest"},
 	} {
 		var read []string
 		readGuide = func(p string) ([]byte, error) { read = append(read, p); return os.ReadFile(p) }
-		result, err := resolve(tc.task, tc.path, 1200, true, false)
+		result, err := resolve(tc.action, tc.path, 1200, true, false, strings.Fields(tc.tags)...)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -83,7 +83,7 @@ func TestOnlyRequestedGuides(t *testing.T) {
 		}
 		return os.ReadFile(p)
 	}
-	result, err := resolveContext([]string{"--task", "edit wording", "--path", "README.md"})
+	result, err := resolveContext([]string{"--action", "docs", "--path", "README.md"})
 	if err != nil || strings.Contains(result, "unrelated") || strings.Contains(result, "EXCLUDED_SENTINEL") {
 		t.Fatalf("unexpected output %v %s", err, result)
 	}

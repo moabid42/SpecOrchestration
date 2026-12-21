@@ -10,6 +10,9 @@
 - Separate action checklists from installed skills and use the toolkit Go pin in generated profiles.
 - Ignore the obsolete discovered Check field. Project policy checks remain enforced.
 
+- Remove free-text `context --task`. Use `--action` and explicit tags, or keep v0.1.1 for legacy callers.
+- Make Renovate and Release Please configuration opt-in with `bootstrap --automation` for new Go projects.
+
 ## 0.1.1
 
 - Route work through 17 explicit actions with scoped tags and checklists. Keep free-text routing for existing callers.

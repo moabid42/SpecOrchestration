@@ -31,8 +31,9 @@ flowchart TD
 For a regression in a Go test file, free text can select the test
 checklist before checking for a bug. Explicit `bug-fix` retains the Go
 test guidance and selects the defect checklist. When writing the
-regression itself, the agent requests `test`. Existing `--task` callers
-keep their original routing. The two forms are mutually exclusive.
+regression itself, the agent requests `test`. The transition release v0.1.1
+retains `--task`. Version 0.2.0 removes the classifier so every lookup has
+one explicit action. See the [migration guide](../README.md#upgrading-from-01x).
 
 ## Consequences
 

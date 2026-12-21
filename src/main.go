@@ -13,12 +13,12 @@ var revision = "dev"
 
 const usage = `spor - local engineering workflow
   spor --version | --help | doctor
-  spor bootstrap DIR --profile NAME [--decisions FILE] [--check-script FILE] [--dry-run] | verify [DIR]
+  spor bootstrap DIR --profile NAME [--decisions FILE] [--check-script FILE] [--automation] [--dry-run] | verify [DIR]
   spor install|uninstall --scope project [--dry-run] | update [DIR] [--dry-run]
   spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID
   spor standards show|diff|apply|history|revert project|global [options]
   spor skills list|show|explain|diff|apply|history|revert|validate|test [options] | skills --help
-  spor context (--action NAME [--tag TERM]... | --task TEXT) --path PATH [--explain] [--show-excluded] [--budget N]
+  spor context --action NAME [--tag TERM]... --path PATH [--explain] [--show-excluded] [--budget N]
   spor context --help lists actions`
 
 func main() {

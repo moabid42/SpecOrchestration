@@ -141,3 +141,16 @@ func TestChecklistCatalog(t *testing.T) {
 		}
 	}
 }
+
+func TestRemovedTask(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, args := range [][]string{{"--task", "audit"}, {"--task=review CLI"}, {"-task", "fix"}} {
+		_, err := resolveContext(args)
+		if err == nil || !strings.Contains(err.Error(), "--action") || !strings.Contains(err.Error(), "v0.1.1") {
+			t.Errorf("%v: %v", args, err)
+		}
+	}
+	if _, e := os.Stat(".engineering"); !os.IsNotExist(e) {
+		t.Fatal("obsolete selector changed the project")
+	}
+}

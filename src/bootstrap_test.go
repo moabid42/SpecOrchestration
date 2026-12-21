@@ -58,12 +58,44 @@ func TestCustomBootstrap(t *testing.T) {
 		t.Fatal(e)
 	}
 	t.Chdir("custom")
-	got, e := resolve("quill routes", "service/main.quill", 1200, true, false)
+	got, e := resolve("implement", "service/main.quill", 1200, true, false, "quill")
 	if e != nil || !strings.Contains(got, "Use named routes") {
 		t.Fatal(e, got)
 	}
-	got, e = resolve("quill routes", "other/main.quill", 1200, true, false)
+	got, e = resolve("implement", "other/main.quill", 1200, true, false, "quill")
 	if e != nil || strings.Contains(got, "Use named routes") {
 		t.Fatal(e, got)
+	}
+}
+
+func TestBootstrapAutomation(t *testing.T) {
+	t.Chdir(t.TempDir())
+	files := []string{"renovate.json", "release-please-config.json", ".release-please-manifest.json"}
+	for _, dir := range []string{"minimal", "automated"} {
+		args := []string{dir, "--profile", "go"}
+		if dir == "automated" {
+			args = append(args, "--automation")
+		}
+		if err := bootstrap(args); err != nil {
+			t.Error(dir, err)
+			continue
+		}
+		if err := bootstrap([]string{dir}); err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range files {
+			_, err := os.Stat(filepath.Join(dir, file))
+			if dir == "automated" && err != nil || dir == "minimal" && !os.IsNotExist(err) {
+				t.Errorf("%s %s: %v", dir, file, err)
+			}
+		}
+		for _, file := range []string{"CHANGELOG.md", ".github/workflows/verify.yml", ".engineering/commit-check.sh"} {
+			if _, err := os.Stat(filepath.Join(dir, file)); err != nil {
+				t.Error(err)
+			}
+		}
+	}
+	if err := bootstrap([]string{"custom", "--profile", "other", "--automation"}); err == nil || !strings.Contains(err.Error(), "--automation") {
+		t.Error(err)
 	}
 }
