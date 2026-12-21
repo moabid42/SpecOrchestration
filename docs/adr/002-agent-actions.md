@@ -33,7 +33,7 @@ checklist before checking for a bug. Explicit `bug-fix` retains the Go
 test guidance and selects the defect checklist. When writing the
 regression itself, the agent requests `test`. The transition release v0.1.1
 retains `--task`. Version 0.2.0 removes the classifier so every lookup has
-one explicit action. See the [migration guide](../README.md#upgrading-from-01x).
+one explicit action. See the [migration guide](../../README.md#upgrading-from-01x).
 
 ## Consequences
 

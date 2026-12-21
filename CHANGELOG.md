@@ -1,17 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- Package only registry sources required by the standalone Go checker.
-- Retire unchanged managed skills safely, protect custom dependencies and preserve the checker needed by CI after uninstall.
-- Share bootstrap decisions with skill tests, report action counts and exercise all bundled workflows.
-- Expand audit coverage and correct rule rollback instructions.
+### Breaking changes
 
-- Separate action checklists from installed skills and use the toolkit Go pin in generated profiles.
-- Ignore the obsolete discovered Check field. Project policy checks remain enforced.
+- Replace free-text `spor context --task` with `--action` and explicit tags. Use [v0.1.1 alongside the new CLI](README.md#upgrading-from-01x) for old callers.
+- Pass `--automation` to include Renovate and Release Please in a new Go project. Verification CI remains enabled. Existing files are preserved.
+- Update tooling that reads checklist paths to use `checklists/NAME.md`. The eight callable workflows remain under `skills/`.
+- Go callers should use `Plan.Commit()` to write or `Plan.Write(true, out)` to preview. Discovered rules ignore the retired `Check` field. Required policy checks remain enforced.
 
-- Remove free-text `context --task`. Use `--action` and explicit tags, or keep v0.1.1 for legacy callers.
-- Make Renovate and Release Please configuration opt-in with `bootstrap --automation` for new Go projects.
+### Fixes
+
+- Remove retired, unchanged managed skills on update. Preserve overrides, reject edited copies and roll back file changes after write failures.
+- Check custom skill dependencies during inspection, exercises and removal. Reject malformed action names.
+- Preserve the commit checker when retained GitHub workflows reference it.
+- Use the same CLI guidance in skill fixtures and generated Go projects. Verify all bundled workflows and report literal action counts.
+- Correct rule rollback instructions and document the limits of lockfile coverage.
+
+### Maintenance
+
+- Expand read-only audits to cover obsolete behavior and dependencies. Consolidate common delivery instructions in the workflow.
+- Derive the Go profile version from `.go-version`. Package only registry sources required by the standalone checker.
+- Remove the unused decision template and global policy placeholder. Create personal standards in an explicit private directory.
 
 ## 0.1.1
 

@@ -1,5 +1,5 @@
 {
-  "Version": "0.1.1",
+  "Version": "0.2.0",
   "Instructions": "AGENTS.md",
   "Prefix": "",
   "Created": true,
@@ -16,6 +16,6 @@
     ".engineering/workflow.md": "d8878bd0cd814065f79f009bb1c8f098b3faebc8da84baa56fb14492ac6e711b",
     ".git/hooks/commit-msg": "21c2d60450838cc8e201cf39066e57e6076ab7aa2119c958f519f15e2c9ecd8a",
     ".git/hooks/pre-commit": "5f5b6414d89e3fa16674014aabee81d59d85bddf5038928145c5267f2f2279fe",
-    "AGENTS.md": "7934a612f46f2c1e0c205273d2933dfc4c089f4916cb60f941ed217c6f48b78f"
+    "AGENTS.md": "09e481dff0e14c82eb5ea9b0545f2fdd21f3c6cd62cc9f9b813df25b3dca6d11"
   }
 }

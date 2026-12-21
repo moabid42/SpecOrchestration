@@ -18,6 +18,29 @@ Use [automation](automation.md) to reproduce the disposable suites.
 | Host | A fresh Codex process sent the policy, resolver instruction and skill metadata to an isolated loopback request recorder. The Go guide and handoff were absent. No model generated a response. |
 | External services | Hosted CI, repository protection, GitHub Apps, publishing and deployment are unverified and inactive in this setup. |
 
+## Version 0.2.0
+
+The cleanup followed the v0.1.1 release of action routing and reversible
+skill management. The four phases covered embedded assets, installation
+and skill lifecycle fixes, checklist separation and removal of free-text
+routing. The shipped acceptance checks are in `src/`, `scripts/verify.sh`
+and `tests/smoke/`.
+
+- Reproduced orphaned skills, missing custom dependencies, a missing CI
+  checker after uninstall and missing CLI guidance in a skill fixture.
+  Regression tests now cover each case, including removal rollback.
+- Exercised all eight bundled workflows and all 17 actions. CLI tests
+  report literal action counts. Behavioral agent sessions are separate.
+- Verified Go bootstrap with and without optional automation. The lifecycle
+  suite creates a custom skill, edits a caller, checks the dependency guard,
+  undoes both changes and tests confirmation for a required rule.
+- Built v0.1.1 from its tag in a temporary prefix. Upgraded a project with
+  a custom override, checked that the preview matched the actual update,
+  ran verification, rolled back and upgraded again. The override survived.
+- The Go suite, race detector, installer and lifecycle checks passed locally,
+  along with actionlint, the redacted history scan, synthetic scanner test
+  and govulncheck. These checks do not establish hosted CI status.
+
 ## Codex workflows
 
 A fresh local Codex app server with an isolated home listed all six
@@ -77,9 +100,9 @@ changing the product code.
 
 `spor context --action review --tag cli --path src --explain --show-excluded`
 selected flag handling, Go formatting and code review at approximately
-104 of 1,200 guidance tokens. It excluded commits, documentation, CI, Go
-tests and shell. The instruction file measured 902 bytes at the time of
-the original routing exercise. Its size changes with the policy. Host framing and skill metadata are outside that estimate.
+83 of 1,200 guidance tokens in 0.2.0. It excluded commits, documentation, CI, Go
+tests and shell. Host framing, project instructions and skill metadata
+are outside that estimate.
 
 ## Implementation commits
 

@@ -108,8 +108,10 @@ plan stays in the original checkout.
 
 See [action routing](docs/standards.md#task-routing) for CLI examples and
 [the design decision](docs/adr/002-agent-actions.md) for the workflow diagram.
-To roll back across the skill upgrade, uninstall the integration using
-the newer binary before reinstalling the previous build and its integration.
+For a rollback to v0.1.1, back up your project first. Preview and run
+`spor update .` using the v0.1.1 binary, then run `spor skills validate`
+and `spor verify .`. Check custom workflows against the older parser.
+To undo the rollback, repeat the update with the current binary.
 
 ## Start a Go application
 

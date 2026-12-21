@@ -87,8 +87,9 @@ the same skill. Undoing creation removes the managed entry if no skill
 still needs it. To release an override directly, use `--reset` in place
 of `--file FILE` for both diff and apply. A released skill follows the
 current bundle again. Project history survives uninstall for reinstall.
-When downgrading, uninstall with the newer CLI first and preserve history
-for a compatible version.
+For a [rollback to v0.1.1](../README.md#use-the-codex-skills), preserve
+the project history and use the older updater. Back up the project first.
+Review custom references before editing skills with the older parser.
 
 ## Which version will run?
 
