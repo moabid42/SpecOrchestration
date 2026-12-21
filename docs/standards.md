@@ -10,7 +10,8 @@ editing the guide and lock together. Obsolete evidence stays archived.
 The scanner walks source paths, Go modules, Python pins and simple dependency
 declarations, npm manifests, TypeScript settings and OpenAPI contracts. It
 skips hidden, generated and vendor trees and never reads lockfile bodies.
-Rechecking direct pins on every invocation also covers lockfile-only changes.
+Only changes to scanned declarations affect inventory. Use the package
+manager and review the lockfile diff to check resolved versions.
 Use `.engineering/decisions.json` for new languages, intended versions,
 complex dependency syntax and capabilities before scaffolding. For example
 
@@ -100,11 +101,16 @@ artifact. Preferences never block verification. Set Conflict in overrides.yaml
 to record an unresolved binding decision. Resolve it explicitly before work.
 The index references immutable wording in rules/. History keeps prior wording.
 
-For personal rules, explicitly set `export SPOR_STANDARDS="$PWD/standards"`
-in this checkout before navigating to another project. Use
-`spor standards apply global prefer --when python.tests "Use pytest fixtures."`.
-Point this variable only at a trusted personal repository. No copies are
-pinned. All opted-in sessions use the live index on the next context call.
+For personal rules, opt in with a trusted private directory outside the
+project. Existing directories still work. The first edit creates the index.
+
+```sh
+export SPOR_STANDARDS="$HOME/.config/spor/standards"
+mkdir -p -m 700 "$SPOR_STANDARDS"
+spor standards apply global prefer --when python.tests "Use pytest fixtures."
+```
+
+No copies are pinned. All opted-in sessions use the live index on the next context call.
 Restart Codex after changing its launch environment.
 
 Shell scripts select the reviewed POSIX quoting guide. Workflow paths and

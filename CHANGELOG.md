@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Package only registry sources required by the standalone Go checker.
+
 ## 0.1.1
 
 - Route work through 17 explicit actions with scoped tags and checklists. Keep free-text routing for existing callers.

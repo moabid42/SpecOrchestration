@@ -78,8 +78,8 @@ changing the product code.
 `spor context --action review --tag cli --path src --explain --show-excluded`
 selected flag handling, Go formatting and code review at approximately
 104 of 1,200 guidance tokens. It excluded commits, documentation, CI, Go
-tests and shell. The separate project instruction file measured 902 bytes
-with markers. Host framing and skill metadata are outside that estimate.
+tests and shell. The instruction file measured 902 bytes at the time of
+the original routing exercise. Its size changes with the policy. Host framing and skill metadata are outside that estimate.
 
 ## Implementation commits
 
