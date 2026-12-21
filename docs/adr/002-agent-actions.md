@@ -10,7 +10,7 @@ distinction. Both approaches can still use the same local CLI from
 
 Codex chooses the action, target and domain terms. A project skill guides
 the conversation or change. Spor selects scoped rules and one compact
-checklist for each step. The agent interprets the results, writes tests
+checklist from `checklists/` for each step. The agent interprets the results, writes tests
 and docs, runs verification and reports the outcome.
 
 ```mermaid

@@ -3,10 +3,12 @@
 ## Unreleased
 
 - Package only registry sources required by the standalone Go checker.
-
 - Retire unchanged managed skills safely, protect custom dependencies and preserve the checker needed by CI after uninstall.
 - Share bootstrap decisions with skill tests, report action counts and exercise all bundled workflows.
 - Expand audit coverage and correct rule rollback instructions.
+
+- Separate action checklists from installed skills and use the toolkit Go pin in generated profiles.
+- Ignore the obsolete discovered Check field. Project policy checks remain enforced.
 
 ## 0.1.1
 

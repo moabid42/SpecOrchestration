@@ -100,6 +100,9 @@ Use `--reason` for rationale and `--check exists:relative/path` for a required
 artifact. Preferences never block verification. Set Conflict in overrides.yaml
 to record an unresolved binding decision. Resolve it explicitly before work.
 The index references immutable wording in rules/. History keeps prior wording.
+Only override policies enforce `Check`. Older discovered entries with an unused
+`Check` field still load and drop the field on rewrite. Put required file checks
+in project overrides and test them with `spor standards check --offline`.
 
 For personal rules, opt in with a trusted private directory outside the
 project. Existing directories still work. The first edit creates the index.

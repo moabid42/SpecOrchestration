@@ -214,13 +214,12 @@ func (q contextRequest) resolve() (string, error) {
 		return "", err
 	}
 	if skill != "" {
-		file := "skills/" + skill + "/SKILL.md"
+		file := checklistPath(skill)
 		b, e := assets.Assets.ReadFile(file)
 		if e != nil {
 			return "", e
 		}
-		_, body, _ := strings.Cut(string(b), "\n---\n")
-		emit(skill+" checklist", "action", file, body)
+		emit(skill+" checklist", "action", file, string(b))
 	}
 	if skill == "commits" {
 		diff, e := exec.Command("git", "diff", "--cached", "--stat").Output()

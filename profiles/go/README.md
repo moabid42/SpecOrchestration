@@ -1,6 +1,6 @@
 # Hello
 
-Use Go 1.26.12. Run `sh scripts/verify.sh` for offline standards, format,
+Use the Go version in `.go-version`. Run `sh scripts/verify.sh` for offline standards, format,
 lint, tests, coverage, architecture, example and build checks. The module
 uses only the standard library. Add go.sum with the first external module.
 

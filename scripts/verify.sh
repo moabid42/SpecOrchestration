@@ -36,7 +36,7 @@ else
  "$tmp/spor" --help | grep -q 'spor context'
  "$tmp/spor" context --task "review CLI command handling" --path src --explain | grep -q 'matched prefer src go.cli'
  "$tmp/spor" skills validate
- "$tmp/spor" skills explain spor-implement --scope builtin | grep -q 'action implement -> skills/implementation/SKILL.md'
+ "$tmp/spor" skills explain spor-implement --scope builtin | grep -q 'action implement -> checklists/implementation.md'
  "$tmp/spor" skills list --scope builtin > "$tmp/skills"
  test -s "$tmp/skills"
  while read -r name rest; do

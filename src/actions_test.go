@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"os/exec"
+	assets "specorchestration"
 	"specorchestration/src/registry"
 	"strings"
 	"testing"
@@ -23,7 +24,7 @@ func TestExplicitActions(t *testing.T) {
 	if err := exec.Command("git", "init", "-q").Run(); err != nil {
 		t.Fatal(err)
 	}
-	if err := (registry.Plan{"go.mod": "module example\n\ngo 1.26.12\n", "service_test.go": "package example\n", "openapi.yaml": "published"}).Commit(false); err != nil {
+	if err := (registry.Plan{"go.mod": "module example\n\ngo 1.26.12\n", "service_test.go": "package example\n", "openapi.yaml": "published"}).Commit(); err != nil {
 		t.Fatal(err)
 	}
 	if e := standards([]string{"apply", "project", "require", "--id", "access", "--when", "go.bug-fix.tenant-id", "Check tenant identity"}); e != nil {
@@ -117,5 +118,26 @@ func TestInvalidActions(t *testing.T) {
 func TestContextHelp(t *testing.T) {
 	if err := run([]string{"context", "--help"}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestChecklistCatalog(t *testing.T) {
+	files, err := assets.Assets.ReadDir("checklists")
+	if err != nil || len(files) != len(actions) {
+		t.Fatalf("checklists %d, actions %d: %v", len(files), len(actions), err)
+	}
+	seen := map[string]bool{}
+	for action, name := range actions {
+		path := "checklists/" + name + ".md"
+		text := strings.TrimSpace(asset(path))
+		if text == "" || strings.HasPrefix(text, "---") || seen[name] {
+			t.Fatalf("invalid checklist for %s", action)
+		}
+		seen[name] = true
+	}
+	for n, body := range builtinSkills() {
+		if !strings.Contains(asset("skills/scenarios.md"), "## "+n+"\n") || len(references(actionRef, body)) == 0 {
+			t.Errorf("missing exercise or action for %s", n)
+		}
 	}
 }

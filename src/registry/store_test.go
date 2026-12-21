@@ -1,8 +1,10 @@
 package registry
 
 import (
+	"encoding/json"
 	"io"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -21,5 +23,15 @@ func TestRemovalRollback(t *testing.T) {
 	}
 	if _, err := os.Stat("manifest"); !os.IsNotExist(err) {
 		t.Fatal("partial write")
+	}
+}
+
+func TestLegacyRuleCheck(t *testing.T) {
+	var r Rule
+	if e := json.Unmarshal([]byte(`{"ID":"go","Check":"exists:unused"}`), &r); e != nil || r.ID != "go" {
+		t.Fatal(e, r)
+	}
+	if strings.Contains(JSON(r), `"Check"`) {
+		t.Fatal("obsolete field written")
 	}
 }

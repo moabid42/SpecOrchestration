@@ -65,7 +65,7 @@ func TestMixed(t *testing.T) {
 func TestOnlyRequestedGuides(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("SPOR_LIBRARY", "")
-	if err := (registry.Plan{"web/package.json": `{"dependencies":{"unrelated":"1.0"}}`, "README.md": "sample", "backend/app.py": "pass"}).Commit(false); err != nil {
+	if err := (registry.Plan{"web/package.json": `{"dependencies":{"unrelated":"1.0"}}`, "README.md": "sample", "backend/app.py": "pass"}).Commit(); err != nil {
 		t.Fatal(err)
 	}
 	if err := registry.Discover(false, false); err != nil {
@@ -97,7 +97,7 @@ func TestNearestScopeBeforeTriggers(t *testing.T) {
 		{Topic: "python", Path: "a", Version: "unspecified", When: "python"},
 		{Topic: "python", Path: "a/sub", Version: "unspecified", When: "python.tests"},
 	}
-	if err := (registry.Plan{".engineering/decisions.json": registry.JSON(choices)}).Commit(false); err != nil {
+	if err := (registry.Plan{".engineering/decisions.json": registry.JSON(choices)}).Commit(); err != nil {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct{ path, action, scope string }{

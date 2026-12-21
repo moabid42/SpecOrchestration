@@ -1,7 +1,11 @@
 # Inspect a Spor skill
 
 From a managed Git root, check which workflows are available, read their
-instructions and inspect the checklists they reference.
+instructions and inspect the checklists they reference. The toolkit keeps
+callable workflows in `skills/NAME/SKILL.md` and plain action guidance in
+`checklists/NAME.md`. Only the workflows are installed under `.agents/skills/`.
+Rebuild the CLI after changing bundled content. Preview `spor update . --dry-run`
+and apply `spor update .` to refresh installed workflows.
 
 ```sh
 spor skills list

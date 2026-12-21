@@ -226,7 +226,7 @@ func editRule(a []string) error {
 	}
 	plan[file] = registry.JSON(p)
 	plan[history] = registry.JSON(append(h, record))
-	return plan.Commit(false)
+	return plan.Commit()
 }
 
 // A preference may refine another preference, but can never relax a requirement.

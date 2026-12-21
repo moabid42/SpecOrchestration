@@ -3,21 +3,15 @@ name: spor-implement
 description: Build a requested feature or implement an agreed Spor plan, including tests, documentation and verification.
 ---
 
-Read `.engineering/workflow.md` at the Git root. If given a handoff, find the
-named plan in the specified checkpoint. Reconcile its revision, assumptions,
-remaining work and acceptance examples with current code and local changes.
-Carry forward decisions, never stale permissions. Resolve material changes
-in scope before relying on the plan.
+Follow “Deliver a change” in `.engineering/workflow.md`. For a handoff, find
+the named plan and reconcile its revision, assumptions and remaining examples
+with current changes. Resolve material scope differences. Prior authorization
+does not transfer between sessions.
 
-1. For each affected component, run `spor context --action implement --path PATH`
-   with relevant `--tag` terms. Follow the checklist. Trace callers, contracts
-   and existing patterns before choosing a design.
-2. Work through the requested behavior in testable slices. Resolve `--action test`
-   for the actual test path. Demonstrate the missing behavior, implement the
-   smallest coherent change and refactor once green. Exercise failure paths,
-   compatibility and any migration or rollback. Continue through the agreed scope.
-3. Own the documentation and checks. Resolve `--action docs` for affected
-   examples and guides, update them and run the examples. Follow the workflow
-   through `spor verify .`, diff review and checkpoint. Commit only when
-   authorized, using `--action commit`. Report results against acceptance cases,
-   remaining risks and any checks that could not run.
+Use `spor context --action implement --path PATH` per component with relevant
+tags. Identify the observable change and its compatibility boundary. Work
+through the agreed slices, including migration and rollback where needed.
+
+Use `--action test` and `--action docs` on their own paths. Complete verification,
+diff review and checkpoint. Use `--action commit` only with authorization.
+Report evidence against each acceptance case, skipped checks and remaining risks.

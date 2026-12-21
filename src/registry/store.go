@@ -18,7 +18,6 @@ type Component struct{ Topic, Path, Version, When string }
 type Rule struct {
 	Component
 	ID, Strength, Status, File, Source, Section, Reviewed, Kind string
-	Check                                                       string `json:",omitempty"`
 }
 type Evidence struct{ Source, Section, Version, Reviewed, Digest, GuideHash string }
 type Index map[string]Rule
@@ -54,7 +53,7 @@ func Optional(name string, v any) error {
 
 type Plan map[string]string
 
-func (p Plan) Commit(dry bool) error { return p.Write(dry, os.Stdout) }
+func (p Plan) Commit() error { return p.Write(false, os.Stdout) }
 func (p Plan) Write(dry bool, out io.Writer) error {
 	return p.WriteRemoving(dry, out, nil)
 }

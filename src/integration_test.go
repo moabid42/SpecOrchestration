@@ -107,7 +107,7 @@ func TestRetireManagedSkill(t *testing.T) {
 			s := readStore(t, "project")
 			path := skillPath("spor-retired")
 			s.owner.Hashes[path] = registry.Hash("original")
-			if err := (registry.Plan{manifest: registry.JSON(s.owner), path: "edited"}).Commit(false); err != nil {
+			if err := (registry.Plan{manifest: registry.JSON(s.owner), path: "edited"}).Commit(); err != nil {
 				t.Fatal(err)
 			}
 			if err := integrate(op, false); err == nil {
@@ -142,7 +142,7 @@ func TestRetireManagedSkill(t *testing.T) {
 func TestSharedCommitCheck(t *testing.T) {
 	skillProject(t)
 	const file = ".engineering/commit-check.sh"
-	if err := (registry.Plan{".github/workflows/other.yaml": "run: sh " + file + " range HEAD\n"}).Commit(false); err != nil {
+	if err := (registry.Plan{".github/workflows/other.yaml": "run: sh " + file + " range HEAD\n"}).Commit(); err != nil {
 		t.Fatal(err)
 	}
 	for _, op := range []string{"uninstall", "install", "update", "uninstall"} {

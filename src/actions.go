@@ -31,6 +31,8 @@ var actions = map[string]string{
 	"release":            "release-preparation",
 }
 
+func checklistPath(name string) string { return "checklists/" + name + ".md" }
+
 func pathTags(t tags, path string) {
 	if lang := registry.Language(path); lang != "" {
 		t[lang] = true

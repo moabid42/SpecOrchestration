@@ -42,7 +42,7 @@ func TestCustomBootstrap(t *testing.T) {
 		"verify.sh":    "#!/bin/sh\nset -eu\ntest -f .engineering/standards/guides/" + registry.ID("quill", "service") + ".md\n",
 		"refs.json":    registry.JSON([]registry.Document{{Topic: "quill", Version: "2.0", OfficialHost: "docs.example.invalid", Source: "https://docs.example.invalid", Section: "Routes", Reviewed: "2026-03-04", Snapshot: "2.0 Routes", SHA256: registry.Hash("2.0 Routes"), Summary: "Use named routes."}}),
 	}
-	if e := files.Commit(false); e != nil {
+	if e := files.Commit(); e != nil {
 		t.Fatal(e)
 	}
 	cwd, _ := os.Getwd()

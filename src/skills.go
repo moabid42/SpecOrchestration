@@ -49,7 +49,7 @@ func builtinSkills() map[string]string {
 	}
 	for _, d := range dirs {
 		name := d.Name()
-		if d.IsDir() && (strings.HasPrefix(name, "spor-") || name == "update-standard") {
+		if d.IsDir() {
 			result[name] = asset("skills/" + name + "/SKILL.md")
 		}
 	}
@@ -210,7 +210,7 @@ func (store skillStore) inspect(op, name string) error {
 				fmt.Println("entry", skillPath(n), "workflow .engineering/workflow.md")
 			}
 			for _, a := range references(actionRef, s.text) {
-				fmt.Printf("action %s -> skills/%s/SKILL.md\n", a, actions[a])
+				fmt.Printf("action %s -> %s\n", a, checklistPath(actions[a]))
 			}
 			for _, dep := range c.dependencies(s.text) {
 				if dep != n {
