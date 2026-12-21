@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"slices"
 	"specorchestration/src/registry"
 )
@@ -15,19 +14,7 @@ func standards(a []string) error {
 	case slices.Equal(a, []string{"check", "--offline"}):
 		return registry.Check()
 	case len(a) == 3 && a[0] == "show" && a[1] == "--why":
-		var idx registry.Index
-		var lock registry.Lock
-		if e := registry.Read(registry.Base+"index.yaml", &idx); e != nil {
-			return e
-		}
-		if e := registry.Read(registry.Base+"sources.lock", &lock); e != nil {
-			return e
-		}
-		id := a[2]
-		if r, ok := idx[id]; ok {
-			fmt.Print(registry.JSON(r), registry.JSON(lock[id]))
-			return nil
-		}
+		return explainRule(a[2])
 	}
 	return editRule(a)
 }

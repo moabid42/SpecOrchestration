@@ -12,8 +12,11 @@ type Policy struct{ When, Strength, File, Digest, Check, Conflict string }
 type Policies map[string]Policy
 
 func Validate(p Policies) error {
+	if p == nil {
+		return fmt.Errorf("invalid policy index")
+	}
 	for id, r := range p {
-		if !regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`).MatchString(id) || r.When == "" || !filepath.IsLocal(r.File) || len(r.Digest) != 64 || (r.Strength != "prefer" && r.Strength != "require") {
+		if !regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`).MatchString(id) || !regexp.MustCompile(`^[a-z0-9_-]+(\.[a-z0-9_-]+)*$`).MatchString(r.When) || !filepath.IsLocal(r.File) || len(r.Digest) != 64 || (r.Strength != "prefer" && r.Strength != "require") {
 			return fmt.Errorf("invalid rule %s", id)
 		}
 		if r.Conflict != "" {

@@ -122,6 +122,7 @@ func editRule(a []string) error {
 	var after registry.Policy
 	var body string
 	if op == "revert" {
+		found := false
 		if err := f.Parse(a[2:]); err != nil {
 			return err
 		}
@@ -130,6 +131,7 @@ func editRule(a []string) error {
 		}
 		for _, record := range h {
 			if record.Change == f.Arg(0) {
+				found = true
 				*id = record.ID
 				if p[*id] != record.After {
 					return fmt.Errorf("later edit to %s, review before reverting", *id)
@@ -139,7 +141,7 @@ func editRule(a []string) error {
 				break
 			}
 		}
-		if *id == "" || !strings.HasPrefix(*reason, "undo ") {
+		if !found {
 			return fmt.Errorf("unknown change")
 		}
 	} else {
@@ -202,6 +204,9 @@ func editRule(a []string) error {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	record := changeRecord{registry.Hash(now + revision)[:12], now, scope, *id, *reason, "validated trigger, strength and body digest", before, after, oldText, body}
 	fmt.Printf("revision %s\n%sExample: resolve a matching task (%s) before implementation.\n", revision, registry.JSON(record), after.When)
+	if e := checkOverlap(scope, *id, after); e != nil {
+		return e
+	}
 	if op == "diff" {
 		return nil
 	}
@@ -222,4 +227,70 @@ func editRule(a []string) error {
 	plan[file] = registry.JSON(p)
 	plan[history] = registry.JSON(append(h, record))
 	return plan.Commit(false)
+}
+
+// A preference may refine another preference, but can never relax a requirement.
+func checkOverlap(scope, id string, r registry.Policy) error {
+	if r.File == "" || os.Getenv("SPOR_STANDARDS") == "" {
+		return nil
+	}
+	other := "project"
+	if scope == "project" {
+		other = "global"
+	}
+	rules, _, e := policies(other)
+	if e != nil {
+		return e
+	}
+	existing, ok := rules[id]
+	if !ok {
+		return nil
+	}
+	if (existing.Strength == "require" || r.Strength == "require") && existing != r {
+		return fmt.Errorf("clarify binding conflict on %s with %s policy before activation", id, other)
+	}
+	return nil
+}
+func explainRule(id string) error {
+	var idx registry.Index
+	var lock registry.Lock
+	if e := registry.Optional(registry.Base+"index.yaml", &idx); e != nil {
+		return e
+	}
+	if e := registry.Optional(registry.Base+"sources.lock", &lock); e != nil {
+		return e
+	}
+	discovered, found := idx[id]
+	if found {
+		fmt.Print(registry.JSON(discovered))
+		if discovered.Status == "verified" {
+			fmt.Print(registry.JSON(lock[id]))
+		}
+	}
+	for _, scope := range []string{"project", "global"} {
+		if scope == "global" && os.Getenv("SPOR_STANDARDS") == "" {
+			continue
+		}
+		rules, file, e := policies(scope)
+		if e != nil {
+			return e
+		}
+		r, ok := rules[id]
+		if !ok {
+			continue
+		}
+		body, e := os.ReadFile(filepath.Join(filepath.Dir(file), r.File))
+		if e != nil {
+			return e
+		}
+		if registry.Hash(string(body)) != r.Digest {
+			return fmt.Errorf("changed %s rule %s", scope, id)
+		}
+		fmt.Printf("%s %s from %s\n%s%s\n", scope, id, file, registry.JSON(r), body)
+		found = true
+	}
+	if !found {
+		return fmt.Errorf("unknown rule %s", id)
+	}
+	return nil
 }

@@ -14,3 +14,4 @@ Negative lifecycle, commit range and synthetic detection passed. Fresh Codex loo
 Shell and GitHub workflow guidance registered and offline hashes checked.
 Custom adapter passed in isolation and the installed build matched live Go 1.26 release notes by digest before scaffolding.
 Regression test confirms README context neither reads a sentinel guide nor prints an unrelated pending package.
+Conflicting shared requirements now stop edits before activation. Tests confirmed the previous requirement remains effective.

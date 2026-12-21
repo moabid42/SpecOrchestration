@@ -69,3 +69,28 @@ func TestBindingCheck(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestConflictingRulesAndResume(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("SPOR_STANDARDS", t.TempDir())
+	if err := registry.Discover(false, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := standards([]string{"apply", "global", "require", "--when", "tests", "--id", "storage", "Use real storage"}); err != nil {
+		t.Fatal(err)
+	}
+	next := []string{"apply", "project", "prefer", "--when", "tests", "--id", "storage", "Simulate storage"}
+	if err := standards(next); err == nil || !strings.Contains(err.Error(), "clarify") {
+		t.Fatalf("expected clarification, got %v", err)
+	}
+	if err := standards([]string{"show", "--why", "storage"}); err != nil {
+		t.Fatal(err)
+	}
+	got, e := resolve("test", "main.go", 1200, false, false)
+	if e != nil || !strings.Contains(got, "Use real storage") || strings.Contains(got, "Simulate") {
+		t.Fatal(e, got)
+	}
+	if err := standards([]string{"apply", "project", "prefer", "--id", "fixture", "--revision", "stale", "Use fixtures"}); err == nil {
+		t.Fatal("stale revision succeeded")
+	}
+}

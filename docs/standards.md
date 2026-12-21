@@ -107,3 +107,8 @@ and interpretation when a trusted reference has yet to be recorded.
 
 Context output omits discovery progress and unrelated pending topics.
 Run the offline check for the complete list of unresolved research.
+
+Use `spor standards show --why ID` to see matching discoveries and explicit
+rules. Keep rule IDs stable across refinements. A conflicting use of a
+binding ID in the other scope stops activation and requests clarification.
+Natural-language conflicts across different IDs still need agent review.
