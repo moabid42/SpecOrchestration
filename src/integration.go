@@ -66,10 +66,16 @@ func integrate(op string, dry bool) error {
 	plan := registry.Plan{}
 	var deleted, hooks []string
 	files := map[string]string{
-		next.Instructions:                         start + asset("adapters/codex/policy.md") + end,
-		".agents/skills/update-standard/SKILL.md": asset("skills/update-standard/SKILL.md"),
-		".engineering/workflow.md":                asset("templates/repo/workflow.md"),
-		".engineering/commit-check.sh":            asset("templates/hooks/commit-check.sh"),
+		next.Instructions:              start + asset("adapters/codex/policy.md") + end,
+		".engineering/workflow.md":     asset("templates/repo/workflow.md"),
+		".engineering/commit-check.sh": asset("templates/hooks/commit-check.sh"),
+	}
+	for _, name := range []string{"update-standard", "spor-implement", "spor-fix", "spor-brainstorm", "spor-audit", "spor-explain"} {
+		file := "skills/" + name + "/SKILL.md"
+		if remove && old.Hashes[".agents/"+file] == "" {
+			continue
+		}
+		files[".agents/"+file] = asset(file)
 	}
 	if _, err := exec.Command("git", "config", "--get", "core.hooksPath").Output(); err == nil {
 		return errors.New("custom core.hooksPath detected, preserve it and reconcile hooks first")

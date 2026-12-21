@@ -8,6 +8,10 @@ import (
 	"testing"
 )
 
+func resolve(task, path string, budget int, explain, excluded bool) (string, error) {
+	return contextRequest{task: task, path: path, budget: budget, explain: explain, excluded: excluded}.resolve()
+}
+
 func TestMixed(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("SPOR_STANDARDS", "")
@@ -79,17 +83,36 @@ func TestOnlyRequestedGuides(t *testing.T) {
 		}
 		return os.ReadFile(p)
 	}
-	old := os.Stdout
-	output, err := os.CreateTemp(t.TempDir(), "trace")
-	if err != nil {
+	result, err := resolveContext([]string{"--task", "edit wording", "--path", "README.md"})
+	if err != nil || strings.Contains(result, "unrelated") || strings.Contains(result, "EXCLUDED_SENTINEL") {
+		t.Fatalf("unexpected output %v %s", err, result)
+	}
+}
+
+func TestNearestScopeBeforeTriggers(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("SPOR_STANDARDS", "")
+	choices := []registry.Component{
+		{Topic: "python", Path: ".", Version: "unspecified", When: "python"},
+		{Topic: "python", Path: "a", Version: "unspecified", When: "python"},
+		{Topic: "python", Path: "a/sub", Version: "unspecified", When: "python.tests"},
+	}
+	if err := (registry.Plan{".engineering/decisions.json": registry.JSON(choices)}).Commit(false); err != nil {
 		t.Fatal(err)
 	}
-	os.Stdout = output
-	err = contextCommand([]string{"--task", "edit wording", "--path", "README.md"})
-	os.Stdout = old
-	output.Close()
-	b, _ := os.ReadFile(output.Name())
-	if err != nil || strings.Contains(string(b), "unrelated") || strings.Contains(string(b), "EXCLUDED_SENTINEL") {
-		t.Fatalf("unexpected output %v %s", err, b)
+	for _, tc := range []struct{ path, action, scope string }{
+		{"ab/app.py", "implement", "."},
+		{"a/app.py", "implement", "a"},
+		{"a/sub/app.py", "test", "a/sub"},
+		{"a/sub/app.py", "implement", ""},
+	} {
+		got := runContext(t, "--action", tc.action, "--path", tc.path)
+		if tc.scope == "" {
+			if strings.Contains(got, "[python") {
+				t.Fatal("outer scope leaked", got)
+			}
+		} else if strings.Count(got, "[python") != 1 || !strings.Contains(got, "["+registry.ID("python", tc.scope)+"]") {
+			t.Fatalf("%v: %s", tc, got)
+		}
 	}
 }

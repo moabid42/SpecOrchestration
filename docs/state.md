@@ -16,3 +16,16 @@ action routing, inverse policy changes and negative tests passed. See the
 [verification record](verification.md). No open product decisions.
 Before any hosted activation, verify the actual check name and obtain
 authorization for protection, app installations, releases or deployment.
+
+## Codex workflow handoff
+
+The agent now selects actions and domain tags. See [ADR 002](adr/002-agent-actions.md).
+The resolver in `src/` shares one inventory with discovery. The Codex
+adapter, workflow template and `skills/` ship together. Update the managed
+copies using the rebuilt CLI after editing their sources.
+
+The offline check, Go tests, race detector, install and lifecycle suites,
+skill discovery and a two-session plan handoff passed locally. The
+[verification record](verification.md) describes the exercise. Existing
+projects need the rebuilt binary before updating the managed integration.
+Review the feature branch before merging. No hosted changes were made.

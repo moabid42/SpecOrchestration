@@ -28,12 +28,13 @@ spor install --scope project --dry-run
 spor install --scope project
 spor standards discover
 spor standards check --offline
-spor context --task "review CLI command handling" --path src --explain
+spor context --action review --tag cli --path src --explain
 ```
 
 Codex uses the managed block in AGENTS.md or the existing AGENTS.override.md
-and the project skill in .agents/skills/update-standard. Restart the host after
-installation. Other hosts can dispatch the same policy from Claude Code's
+and [project skills](https://developers.openai.com/codex/skills/) in
+`.agents/skills/`. If they don't appear, restart Codex. Other hosts
+can dispatch the same policy from Claude Code's
 CLAUDE.md, Cursor project rules, OpenCode AGENTS.md or Copilot repository
 instructions. Only Codex integration is implemented.
 
@@ -43,6 +44,38 @@ Use `spor uninstall --scope project --dry-run` then remove the flag to
 remove integration. Registry decisions, rules, app code and CI stay with
 the project. An existing hook, custom hook path or edited managed block
 stops installation. Keep a clean commit or private backup before adoption.
+
+## Use the Codex skills
+
+After upgrading the binary, run `spor update . --dry-run` and `spor update .`
+in an existing managed project. New installs and bootstraps include the
+skills automatically. Type these prompts in Codex.
+
+| Skill | Example request |
+| --- | --- |
+| `$spor-brainstorm` | Compare ways to customize the greeting. Once we agree, save a plan. |
+| `$spor-implement` | Add a greeting prefix while preserving the default output. |
+| `$spor-fix` | Users with whitespace-only names see an empty greeting. Restore the fallback. |
+| `$spor-audit` | Review the local CLI and its installation hooks for security risks. |
+| `$spor-explain` | Explain how a greeting is built, then write docs/greeting.md with a Mermaid diagram. |
+| `$update-standard` | Remember a project rule for future tests. |
+
+Features and fixes include tests, affected docs, verification and diff
+review. Ask explicitly to include a commit. Audit reports findings and
+leaves the tree unchanged. Explanations start in plain language and
+trace the code before optionally saving a guide.
+
+To resume a brainstorm, use the generated prompt in the same checkout,
+for example `$spor-implement Follow “Greeting fallback” in docs/state.md`.
+Continue in place or use the [Codex CLI commands](https://developers.openai.com/codex/cli/slash-commands/)
+`/clear` or `/new` before pasting it for a fresh chat. Use `/fork` to
+explore a different direction with the conversation intact. An uncommitted
+plan stays in the original checkout.
+
+See [action routing](docs/standards.md#task-routing) for CLI examples and
+[the design decision](docs/adr/002-agent-actions.md) for the workflow diagram.
+To roll back across the skill upgrade, uninstall the integration using
+the newer binary before reinstalling the previous build and its integration.
 
 ## Start a Go application
 

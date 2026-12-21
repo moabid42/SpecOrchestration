@@ -17,7 +17,8 @@ const usage = `spor - local engineering workflow
   spor install|uninstall --scope project [--dry-run] | update [DIR] [--dry-run]
   spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID
   spor standards show|diff|apply|history|revert project|global [options]
-  spor context --task TEXT --path PATH [--explain] [--show-excluded] [--budget N]`
+  spor context (--action NAME [--tag TERM]... | --task TEXT) --path PATH [--explain] [--show-excluded] [--budget N]
+  spor context --help lists actions`
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {

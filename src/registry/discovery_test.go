@@ -14,7 +14,7 @@ func put(t *testing.T, p, s string) {
 func TestDiscovery(t *testing.T) {
 	t.Chdir(t.TempDir())
 	put(t, "go.mod", "module example\n\ngo 1.26.12\n")
-	if err := Discover(false, false); err != nil {
+	if err := DiscoverForTask(); err != nil {
 		t.Fatal(err)
 	}
 	if err := Check(); err != nil {
