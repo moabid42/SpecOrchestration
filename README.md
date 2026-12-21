@@ -42,7 +42,10 @@ Re-run project install after cloning to activate local Git hooks. Preview
 changes with `spor update . --dry-run` and apply with `spor update .`.
 Use `spor uninstall --scope project --dry-run` then remove the flag to
 remove integration. Registry decisions, rules, app code and CI stay with
-the project. An existing hook, custom hook path or edited managed block
+the project. Uninstall retains the commit checker when a GitHub workflow
+references its path. Reinstall accepts the matching retained script. Update
+previews removal of retired, unchanged managed skills. Edited copies stop
+the update and project overrides remain active. An existing hook, custom hook path or edited managed block
 stops installation. Keep a clean commit or private backup before adoption.
 
 ## Use the Codex skills

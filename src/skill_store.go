@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"specorchestration/src/registry"
 	"strings"
 	"time"
@@ -280,6 +281,12 @@ func (s skillStore) edit(q skillRequest) error {
 		}
 	}
 	if next == "" {
+		// Resolve before deletion so even a single-word dependency stays visible.
+		for other, entry := range s.catalog {
+			if other != name && slices.Contains(s.catalog.dependencies(entry.text), name) {
+				return fmt.Errorf("%s still references %s", other, name)
+			}
+		}
 		delete(s.catalog, name)
 	} else {
 		s.catalog[name] = skill{next, s.scope}
@@ -309,10 +316,10 @@ func (s skillStore) edit(q skillRequest) error {
 	if fresh.revision(name, r.Text) != rev {
 		return errors.New("skill state changed during edit")
 	}
-	return fresh.save(name, r, old.text, next)
+	return fresh.save(name, r, next)
 }
 
-func (s skillStore) save(name string, r skillChange, previous, next string) error {
+func (s skillStore) save(name string, r skillChange, next string) error {
 	path := skillPath(name)
 	r.Date = time.Now().UTC().Format(time.RFC3339Nano)
 	r.ID = r.id(name, s.history.last(name).ID)
@@ -328,15 +335,11 @@ func (s skillStore) save(name string, r skillChange, previous, next string) erro
 		}
 		plan[manifest] = registry.JSON(s.owner)
 	}
+	var removed []string
 	if s.scope == "project" && next == "" {
-		// Only a previously verified, owned custom entry can disappear.
-		if err := os.Remove(path); err != nil {
-			return err
-		}
-		if err := plan.Commit(false); err != nil {
-			return errors.Join(err, registry.Plan{path: previous}.Commit(false))
-		}
-	} else if err := plan.Commit(false); err != nil {
+		removed = []string{path}
+	}
+	if err := plan.WriteRemoving(false, os.Stdout, removed); err != nil {
 		return err
 	}
 	fmt.Println("change ID", r.ID)

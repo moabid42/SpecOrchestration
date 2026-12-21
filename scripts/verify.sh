@@ -37,7 +37,11 @@ else
  "$tmp/spor" context --task "review CLI command handling" --path src --explain | grep -q 'matched prefer src go.cli'
  "$tmp/spor" skills validate
  "$tmp/spor" skills explain spor-implement --scope builtin | grep -q 'action implement -> skills/implementation/SKILL.md'
- "$tmp/spor" skills test spor-implement
+ "$tmp/spor" skills list --scope builtin > "$tmp/skills"
+ test -s "$tmp/skills"
+ while read -r name rest; do
+  "$tmp/spor" skills test "$name" --scope builtin
+ done < "$tmp/skills"
  test -f docs/skills.md
  grep -Fq 'spor doctor' README.md
  test -f docs/standards.md

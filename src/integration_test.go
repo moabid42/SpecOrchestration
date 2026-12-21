@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"os/exec"
+	"specorchestration/src/registry"
 	"strings"
 	"testing"
 )
@@ -96,5 +97,66 @@ func TestManagedSkills(t *testing.T) {
 		if _, err := os.Stat(".agents/skills/" + name + "/SKILL.md"); !os.IsNotExist(err) {
 			t.Errorf("left skill %s", name)
 		}
+	}
+}
+
+func TestRetireManagedSkill(t *testing.T) {
+	for _, op := range []string{"update", "uninstall"} {
+		t.Run(op, func(t *testing.T) {
+			skillProject(t)
+			s := readStore(t, "project")
+			path := skillPath("spor-retired")
+			s.owner.Hashes[path] = registry.Hash("original")
+			if err := (registry.Plan{manifest: registry.JSON(s.owner), path: "edited"}).Commit(false); err != nil {
+				t.Fatal(err)
+			}
+			if err := integrate(op, false); err == nil {
+				t.Fatal("dropped ownership of edited skill")
+			}
+			if err := os.WriteFile(path, []byte("original"), 0644); err != nil {
+				t.Fatal(err)
+			}
+			var out strings.Builder
+			if err := integrateWithOutput(op, true, &out); err != nil || !strings.Contains(out.String(), "remove "+path) {
+				t.Fatal(err, out.String())
+			}
+			if _, err := os.Stat(path); err != nil {
+				t.Fatal(err)
+			}
+			if err := integrate(op, false); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := os.Stat(path); !os.IsNotExist(err) {
+				t.Fatal("retired skill left behind")
+			}
+			if err := integrate("install", false); err != nil {
+				t.Fatal(err)
+			}
+			if _, ok := readStore(t, "project").owner.Hashes[path]; ok {
+				t.Fatal("retained ownership")
+			}
+		})
+	}
+}
+
+func TestSharedCommitCheck(t *testing.T) {
+	skillProject(t)
+	const file = ".engineering/commit-check.sh"
+	if err := (registry.Plan{".github/workflows/other.yaml": "run: sh " + file + " range HEAD\n"}).Commit(false); err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range []string{"uninstall", "install", "update", "uninstall"} {
+		if err := integrate(op, false); err != nil {
+			t.Fatal(err)
+		}
+		if b, e := os.ReadFile(file); e != nil || string(b) != asset("templates/hooks/commit-check.sh") {
+			t.Fatal(op, e)
+		}
+	}
+	if err := os.WriteFile(file, []byte("local"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := integrate("install", false); err == nil {
+		t.Fatal("claimed local script")
 	}
 }

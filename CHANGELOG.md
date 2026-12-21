@@ -4,6 +4,10 @@
 
 - Package only registry sources required by the standalone Go checker.
 
+- Retire unchanged managed skills safely, protect custom dependencies and preserve the checker needed by CI after uninstall.
+- Share bootstrap decisions with skill tests, report action counts and exercise all bundled workflows.
+- Expand audit coverage and correct rule rollback instructions.
+
 ## 0.1.1
 
 - Route work through 17 explicit actions with scoped tags and checklists. Keep free-text routing for existing callers.

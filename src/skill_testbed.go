@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"specorchestration/src/registry"
@@ -30,7 +31,7 @@ func (c catalog) fixtureHistory(name string) (skillHistory, error) {
 			r.ID = r.id(n, "")
 			h[n] = []skillChange{r}
 		}
-		for _, ref := range references(skillRef, text) {
+		for _, ref := range c.dependencies(text) {
 			if e := visit(ref); e != nil {
 				return e
 			}
@@ -101,7 +102,7 @@ func exerciseSkill(c catalog, name, file string, keep bool) error {
 	if err = checkSkillActions(c[name].text); err != nil {
 		return err
 	}
-	fmt.Println("passed installation and context checks for", name)
+	fmt.Println("passed installation and offline checks for", name)
 	if keep {
 		saved = true
 		fmt.Println("fixture", dir)
@@ -124,8 +125,7 @@ func installFixture(h skillHistory) error {
 		return err
 	}
 	plan := goFiles()
-	plan["go.mod"] = demoModule
-	plan[".go-version"] = "1.26.12\n"
+	maps.Copy(plan, profileDecisions(true, nil))
 	if len(h) > 0 {
 		plan[projectSkills] = registry.JSON(h)
 	}
@@ -139,7 +139,8 @@ func installFixture(h skillHistory) error {
 }
 
 func checkSkillActions(text string) error {
-	for _, a := range references(actionRef, text) {
+	refs := references(actionRef, text)
+	for _, a := range refs {
 		guidance, e := resolveContext([]string{"--action", a, "--path", "internal/greeting/greeting.go"})
 		if e != nil {
 			return e
@@ -149,5 +150,6 @@ func checkSkillActions(text string) error {
 		}
 		fmt.Println("resolved", a)
 	}
+	fmt.Printf("resolved %d distinct literal actions\n", len(refs))
 	return registry.Check()
 }

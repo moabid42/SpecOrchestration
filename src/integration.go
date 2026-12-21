@@ -13,6 +13,36 @@ import (
 	"strings"
 )
 
+const commitCheck = ".engineering/commit-check.sh"
+
+func workflowUsesChecker() (bool, error) {
+	entries, err := os.ReadDir(".github/workflows")
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	for _, f := range entries {
+		ext := filepath.Ext(f.Name())
+		if f.IsDir() || (ext != ".yml" && ext != ".yaml") {
+			continue
+		}
+		path := filepath.Join(".github/workflows", f.Name())
+		if err := checkSkillPath(path); err != nil {
+			return false, err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return false, err
+		}
+		if strings.Contains(string(data), commitCheck) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 const manifest = ".engineering/managed.json"
 const start = "<!-- spor:begin -->\n"
 const end = "<!-- spor:end -->\n"
@@ -41,6 +71,9 @@ func integrate(op string, dry bool) error {
 	return integrateWithOutput(op, dry, os.Stdout)
 }
 func integrateWithOutput(op string, dry bool, out io.Writer) error {
+	if err := checkSkillPath(manifest); err != nil {
+		return err
+	}
 	if err := rootCheck(); err != nil {
 		return err
 	}
@@ -70,9 +103,9 @@ func integrateWithOutput(op string, dry bool, out io.Writer) error {
 	plan := registry.Plan{}
 	var deleted, hooks []string
 	files := map[string]string{
-		next.Instructions:              start + asset("adapters/codex/policy.md") + end,
-		".engineering/workflow.md":     asset("templates/repo/workflow.md"),
-		".engineering/commit-check.sh": asset("templates/hooks/commit-check.sh"),
+		next.Instructions:          start + asset("adapters/codex/policy.md") + end,
+		".engineering/workflow.md": asset("templates/repo/workflow.md"),
+		commitCheck:                asset("templates/hooks/commit-check.sh"),
 	}
 	skills, history, err := projectCatalog(old)
 	if err != nil {
@@ -88,6 +121,21 @@ func integrateWithOutput(op string, dry bool, out io.Writer) error {
 		}
 		files[file] = entry.text
 	}
+	// Only canonical managed skill paths can become retirement candidates.
+	// Active project overrides have already been included by projectCatalog.
+	for file := range old.Hashes {
+		name := filepath.Base(filepath.Dir(file))
+		if !validSkillName(name) || file != skillPath(name) {
+			continue
+		}
+		if _, active := skills[name]; !active {
+			files[file] = ""
+		}
+	}
+	shared, err := workflowUsesChecker()
+	if err != nil {
+		return err
+	}
 	if _, err := exec.Command("git", "config", "--get", "core.hooksPath").Output(); err == nil {
 		return errors.New("custom core.hooksPath detected, preserve it and reconcile hooks first")
 	}
@@ -100,19 +148,20 @@ func integrateWithOutput(op string, dry bool, out io.Writer) error {
 		files[name] = asset("templates/hooks/" + hook)
 	}
 	for _, name := range registry.Keys(files) {
+		if err := checkSkillPath(name); err != nil {
+			return err
+		}
 		data, err := os.ReadFile(name)
 		missing := errors.Is(err, os.ErrNotExist)
 		if err != nil && !missing {
 			return err
 		}
-		for p := name; p != "."; p = filepath.Dir(p) {
-			if st, e := os.Lstat(p); e == nil && st.Mode()&os.ModeSymlink != 0 {
-				return fmt.Errorf("symlink %s", p)
-			}
-		}
 		source := string(data)
 		wanted := files[name]
-		next.Hashes[name] = registry.Hash(wanted)
+		retired := wanted == "" && strings.HasPrefix(name, ".agents/skills/")
+		if !retired {
+			next.Hashes[name] = registry.Hash(wanted)
+		}
 		known := old.Hashes[name]
 		if name == next.Instructions {
 			if known == "" {
@@ -142,10 +191,25 @@ func integrateWithOutput(op string, dry bool, out io.Writer) error {
 			}
 			continue
 		}
+		if name == commitCheck && shared {
+			// A retained CI script is reusable only when byte-identical.
+			if known == "" && !missing && source == wanted {
+				delete(next.Hashes, name)
+				continue
+			}
+			if remove {
+				if missing {
+					return errors.New("missing CI commit checker, run spor update . first")
+				}
+				if known != "" && registry.Hash(source) == known {
+					continue
+				}
+			}
+		}
 		if !missing && (known == "" || registry.Hash(source) != known) {
 			return fmt.Errorf("managed file conflict in %s", name)
 		}
-		if remove {
+		if remove || retired {
 			if !missing {
 				deleted = append(deleted, name)
 			}
@@ -158,16 +222,8 @@ func integrateWithOutput(op string, dry bool, out io.Writer) error {
 	} else {
 		plan[manifest] = registry.JSON(next)
 	}
-	for _, name := range deleted {
-		fmt.Fprintln(out, "remove", name)
-	}
-	if err := plan.Write(dry, out); err != nil || dry {
+	if err := plan.WriteRemoving(dry, out, deleted); err != nil || dry {
 		return err
-	}
-	for _, name := range deleted {
-		if err := os.Remove(name); err != nil {
-			return err
-		}
 	}
 	if !remove {
 		for _, hook := range hooks {

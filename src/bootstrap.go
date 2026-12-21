@@ -106,19 +106,7 @@ func bootstrap(a []string) error {
 	if err = exec.Command("git", "init", "-q", "-b", "main").Run(); err != nil {
 		return err
 	}
-	plan := registry.Plan{}
-	choices := []registry.Component{{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"}}
-	if custom == "" {
-		plan["go.mod"] = demoModule
-		plan[".go-version"] = "1.26.12\n"
-		choices = []registry.Component{
-			{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"},
-			{Topic: "github-actions", Path: ".", Version: "workflow", When: "ci"},
-			{Topic: "go-test", Path: ".", Version: "1.26.12", When: "go.tests"},
-			{Topic: "cli", Path: ".", Version: "1.26.12", When: "go.cli"},
-		}
-	}
-	plan[".engineering/decisions.json"] = registry.JSON(append(choices, extra...))
+	plan := profileDecisions(custom == "", extra)
 	if err = plan.Commit(false); err != nil {
 		return err
 	}
@@ -143,6 +131,22 @@ func bootstrap(a []string) error {
 		return err
 	}
 	return finishBootstrap(stage, cwd, target)
+}
+
+func profileDecisions(goProfile bool, extra []registry.Component) registry.Plan {
+	plan := registry.Plan{}
+	choices := []registry.Component{{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"}}
+	if goProfile {
+		plan["go.mod"] = demoModule
+		plan[".go-version"] = "1.26.12\n"
+		choices = append(choices,
+			registry.Component{Topic: "github-actions", Path: ".", Version: "workflow", When: "ci"},
+			registry.Component{Topic: "go-test", Path: ".", Version: "1.26.12", When: "go.tests"},
+			registry.Component{Topic: "cli", Path: ".", Version: "1.26.12", When: "go.cli"},
+		)
+	}
+	plan[".engineering/decisions.json"] = registry.JSON(append(choices, extra...))
+	return plan
 }
 
 func goFiles() registry.Plan {

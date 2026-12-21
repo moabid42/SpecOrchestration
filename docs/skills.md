@@ -128,7 +128,10 @@ the [creation template](../skills/spor-create/SKILL.md) exactly. This
 deliberately small format excludes arbitrary YAML and companion scripts.
 Validation checks ownership, history, the shared workflow, literal action
 names and references such as `$spor-implement` and `$update-standard`.
-It cannot infer dependencies expressed only in prose.
+The same checks apply to custom references such as `$trace-orders`.
+For a single word, use `skill:$trace` to detect even a missing dependency.
+Bare `$trace` resolves when that skill exists. Use `${trace}` for a shell
+variable. Dependencies expressed only in prose cannot be inferred.
 
 ```sh
 spor skills test spor-implement --keep
@@ -136,7 +139,10 @@ spor skills test spor-implement --keep
 
 The CLI installs the selected skill and referenced workflows in a new
 temporary Go project, checks the installed text, resolves its literal
-actions and checks offline evidence. It prints a suggested request and
+actions and checks offline evidence. The report counts distinct actions.
+Zero means only installation and offline evidence were checked. Verification
+exercises all bundled workflows. The fixture shares the Go bootstrap decisions,
+including the CLI guide. It prints a suggested request and
 expected observations from [scenarios](../skills/scenarios.md). For new
 skills choose a matching request and a nearby exclusion. Omit `--keep`
 for automatic cleanup.

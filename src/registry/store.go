@@ -56,10 +56,20 @@ type Plan map[string]string
 
 func (p Plan) Commit(dry bool) error { return p.Write(dry, os.Stdout) }
 func (p Plan) Write(dry bool, out io.Writer) error {
+	return p.WriteRemoving(dry, out, nil)
+}
+
+// WriteRemoving preflights the full operation before changing ownership.
+// Restore both removed and replaced files if a later operation fails.
+func (p Plan) WriteRemoving(dry bool, out io.Writer, removed []string) error {
 	before := map[string]string{}
 	modes := map[string]os.FileMode{}
 	var changed []string
-	for _, name := range Keys(p) {
+	for _, name := range append(slices.Clone(removed), Keys(p)...) {
+		if _, ok := modes[name]; ok {
+			return fmt.Errorf("duplicate plan path %s", name)
+		}
+		wanted, write := p[name]
 		for part := name; part != "." && part != filepath.Dir(part); part = filepath.Dir(part) {
 			st, err := os.Lstat(part)
 			if err == nil && st.Mode()&os.ModeSymlink != 0 {
@@ -71,7 +81,7 @@ func (p Plan) Write(dry bool, out io.Writer) error {
 		}
 		data, err := os.ReadFile(name)
 		if err == nil {
-			if string(data) == p[name] {
+			if write && string(data) == wanted {
 				continue
 			}
 			before[name] = string(data)
@@ -83,16 +93,29 @@ func (p Plan) Write(dry bool, out io.Writer) error {
 		} else if !errors.Is(err, os.ErrNotExist) {
 			return err
 		} else {
+			if !write {
+				continue
+			}
 			modes[name] = 0644
 		}
-		fmt.Fprintln(out, "change", name)
+		if write {
+			fmt.Fprintln(out, "change", name)
+		} else {
+			fmt.Fprintln(out, "remove", name)
+		}
 		changed = append(changed, name)
 	}
 	if dry {
 		return nil
 	}
 	for i, name := range changed {
-		if err := replace(name, p[name], modes[name]); err != nil {
+		var err error
+		if data, write := p[name]; write {
+			err = replace(name, data, modes[name])
+		} else {
+			err = os.Remove(name)
+		}
+		if err != nil {
 			for _, prior := range changed[:i] {
 				if old, ok := before[prior]; ok {
 					err = errors.Join(err, replace(prior, old, modes[prior]))
