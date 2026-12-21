@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"path/filepath"
@@ -53,7 +54,8 @@ func Optional(name string, v any) error {
 
 type Plan map[string]string
 
-func (p Plan) Commit(dry bool) error {
+func (p Plan) Commit(dry bool) error { return p.Write(dry, os.Stdout) }
+func (p Plan) Write(dry bool, out io.Writer) error {
 	before := map[string]string{}
 	modes := map[string]os.FileMode{}
 	var changed []string
@@ -83,7 +85,7 @@ func (p Plan) Commit(dry bool) error {
 		} else {
 			modes[name] = 0644
 		}
-		fmt.Println("change", name)
+		fmt.Fprintln(out, "change", name)
 		changed = append(changed, name)
 	}
 	if dry {

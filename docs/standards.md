@@ -104,3 +104,6 @@ free of machine paths, credentials and calls back into spor verify.
 The CLI searches reviewed documents and retrieves pinned HTTPS sections.
 The discovery skill handles open-ended official-source search, ownership
 and interpretation when a trusted reference has yet to be recorded.
+
+Context output omits discovery progress and unrelated pending topics.
+Run the offline check for the complete list of unresolved research.

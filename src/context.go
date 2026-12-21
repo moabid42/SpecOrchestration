@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -125,11 +126,11 @@ func cover(t tags, path string) error {
 		}
 	}
 	if changed {
-		if err := (registry.Plan{name: registry.JSON(topics)}).Commit(false); err != nil {
+		if err := (registry.Plan{name: registry.JSON(topics)}).Write(false, io.Discard); err != nil {
 			return err
 		}
 	}
-	return registry.Discover(false, false)
+	return registry.DiscoverForTask()
 }
 
 func resolve(task, path string, budget int, explain, excluded bool) (string, error) {

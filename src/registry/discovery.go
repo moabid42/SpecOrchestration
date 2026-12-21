@@ -3,10 +3,13 @@ package registry
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 )
 
-func Discover(dry, refresh bool) error {
+func Discover(dry, refresh bool) error { return discover(dry, refresh, os.Stdout) }
+func DiscoverForTask() error           { return discover(false, false, io.Discard) }
+func discover(dry, refresh bool, out io.Writer) error {
 	inv, err := Scan()
 	if err != nil {
 		return err
@@ -47,7 +50,7 @@ func Discover(dry, refresh bool) error {
 					return fmt.Errorf("edited guide %s, reconcile with overrides", id)
 				}
 				if old.Version == r.Version && string(data) != content {
-					fmt.Printf("review upstream change %s: %s -> %s\n", id, data, content)
+					fmt.Fprintf(out, "review upstream change %s: %s -> %s\n", id, data, content)
 					if !dry {
 						return fmt.Errorf("source change requires review for %s", id)
 					}
@@ -58,7 +61,7 @@ func Discover(dry, refresh bool) error {
 			plan[Base+r.File] = content
 			lock[id] = Evidence{r.Source, r.Section, c.Version, reviewed, digest, Hash(content)}
 		} else {
-			fmt.Println("pending research", id, c.Version)
+			fmt.Fprintln(out, "pending research", id, c.Version)
 			if exists && old.Component == c && old.Status == "verified" {
 				continue
 			}
@@ -77,5 +80,5 @@ func Discover(dry, refresh bool) error {
 	if _, err := os.Stat(Base + "overrides.yaml"); errors.Is(err, os.ErrNotExist) {
 		plan[Base+"overrides.yaml"] = "{}\n"
 	}
-	return plan.Commit(dry)
+	return plan.Write(dry, out)
 }

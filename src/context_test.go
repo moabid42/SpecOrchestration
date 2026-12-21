@@ -57,3 +57,39 @@ func TestMixed(t *testing.T) {
 		t.Fatal(result, err)
 	}
 }
+
+func TestOnlyRequestedGuides(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("SPOR_LIBRARY", "")
+	if err := (registry.Plan{"web/package.json": `{"dependencies":{"unrelated":"1.0"}}`, "README.md": "sample", "backend/app.py": "pass"}).Commit(false); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Discover(false, false); err != nil {
+		t.Fatal(err)
+	}
+	file := registry.Base + "guides/" + registry.ID("python", "backend") + ".md"
+	if err := os.WriteFile(file, []byte("EXCLUDED_SENTINEL"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	original := readGuide
+	t.Cleanup(func() { readGuide = original })
+	readGuide = func(p string) ([]byte, error) {
+		if p == file {
+			t.Fatalf("read excluded %s", p)
+		}
+		return os.ReadFile(p)
+	}
+	old := os.Stdout
+	output, err := os.CreateTemp(t.TempDir(), "trace")
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = output
+	err = contextCommand([]string{"--task", "edit wording", "--path", "README.md"})
+	os.Stdout = old
+	output.Close()
+	b, _ := os.ReadFile(output.Name())
+	if err != nil || strings.Contains(string(b), "unrelated") || strings.Contains(string(b), "EXCLUDED_SENTINEL") {
+		t.Fatalf("unexpected output %v %s", err, b)
+	}
+}
