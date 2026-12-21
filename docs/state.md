@@ -6,3 +6,4 @@ the installer smoke test. Next implement registry discovery and routing.
 On resume compare git status, git log and the latest verification results.
 Installer and local discovery passed. Next verify context isolation.
 Mixed-stack resolver and budget checks passed. Next add reversible overrides.
+Project and shared rule isolation, inverse history and binding checks passed. Next wire project integration.

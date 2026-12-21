@@ -118,5 +118,5 @@ func Check() error {
 			return fmt.Errorf("missing or changed guide %s", id)
 		}
 	}
-	return nil
+	return CheckPolicies()
 }

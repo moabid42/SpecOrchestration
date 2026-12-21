@@ -14,6 +14,7 @@ var revision = "dev"
 const usage = `spor - local engineering workflow
   spor --version | --help | doctor
   spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID
+  spor standards show|diff|apply|history|revert project|global [options]
   spor context --task TEXT --path PATH [--explain] [--show-excluded] [--budget N]`
 
 func main() {

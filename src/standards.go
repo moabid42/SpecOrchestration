@@ -29,5 +29,5 @@ func standards(a []string) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unknown standards operation or ID")
+	return editRule(a)
 }

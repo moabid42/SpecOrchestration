@@ -50,3 +50,31 @@ soft target. Estimates use four bytes per token and exclude host text.
 When prompted to split, resume with one objective, decisions, changed
 paths and pending checks. Commit context summarizes the staged diff.
 Review its full content separately with `git diff --cached`.
+
+## Change a rule mid-task
+
+Use `$update-standard` in Codex, or say “Remember this for this repo”.
+For a task-only correction, change the solution without writing a rule.
+
+```sh
+spor standards diff project require --when tests --id database "Use a real test database."
+spor standards apply project require --when tests --id database "Use a real test database."
+spor standards show project database
+spor standards history project
+```
+
+Add `--revision HASH` before the wording to guard against a stale preview.
+Repeat an ID to replace a rule. Use `spor standards apply project retire --id database --confirm`
+to retire or `spor standards revert project --confirm CHANGE_ID` for a
+reviewed inverse. Confirm first with the owner when modifying enforcement.
+Use `--reason` for rationale and `--check exists:relative/path` for a required
+artifact. Preferences never block verification. Set Conflict in overrides.yaml
+to record an unresolved binding decision. Resolve it explicitly before work.
+The index references immutable wording in rules/. History keeps prior wording.
+
+For personal rules, explicitly set `export SPOR_STANDARDS="$PWD/standards"`
+in this checkout before navigating to another project. Use
+`spor standards apply global prefer --when python.tests "Use pytest fixtures."`.
+Point this variable only at a trusted personal repository. No copies are
+pinned. All opted-in sessions use the live index on the next context call.
+Restart Codex after changing its launch environment.

@@ -192,6 +192,9 @@ func resolve(task, path string, budget int, explain, excluded bool) (string, err
 		}
 		emit(id, r.Strength+" "+r.Path+" "+r.When, file, string(b))
 	}
+	if err := selectRules(t, emit); err != nil {
+		return "", err
+	}
 	if skill != "" {
 		file := "skills/" + skill + "/SKILL.md"
 		b, e := assets.Assets.ReadFile(file)
