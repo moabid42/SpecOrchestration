@@ -13,7 +13,8 @@ var revision = "dev"
 
 const usage = `spor - local engineering workflow
   spor --version | --help | doctor
-  spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID`
+  spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID
+  spor context --task TEXT --path PATH [--explain] [--show-excluded] [--budget N]`
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -26,6 +27,9 @@ func run(args []string) error {
 	if len(args) == 0 {
 		fmt.Println(usage)
 		return nil
+	}
+	if args[0] == "context" {
+		return contextCommand(args[1:])
 	}
 	if args[0] == "standards" {
 		return standards(args[1:])

@@ -35,3 +35,18 @@ leave it empty to fetch that URL on a miss. `SPOR_OFFLINE=1` disables requests.
 No project strings are interpolated into requests. Never point this variable
 at an untrusted repository file. The library is a trust root, not an
 independent proof of authorship. Conflicting summaries block adoption.
+
+## Task routing
+
+Run `spor context --task "review CLI command handling" --path src --explain`.
+Use a separate call per component and action. The index is re-evaluated
+each time. Dot-separated trigger terms must all match, for example
+`python.tests`. Directory targets inspect immediate source extensions.
+Give a file path for mixed directories. The resolver discovers missing
+API, list, pagination and retry topics in topics.json, then selects the
+nearest matching guidance and one embedded action checklist. Use
+`--show-excluded` to see skipped metadata and `--budget 300` for a smaller
+soft target. Estimates use four bytes per token and exclude host text.
+When prompted to split, resume with one objective, decisions, changed
+paths and pending checks. Commit context summarizes the staged diff.
+Review its full content separately with `git diff --cached`.

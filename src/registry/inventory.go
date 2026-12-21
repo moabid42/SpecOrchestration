@@ -159,7 +159,11 @@ func Scan() (Inventory, error) {
 	if err := Optional(".engineering/decisions.json", &choices); err != nil {
 		return nil, err
 	}
-	for _, c := range choices {
+	var topics []Component
+	if err := Optional(Base+"topics.json", &topics); err != nil {
+		return nil, err
+	}
+	for _, c := range append(choices, topics...) {
 		if !filepath.IsLocal(c.Path) || filepath.Clean(c.Path) != c.Path || c.Topic == "" || c.When == "" || c.Version == "" {
 			return nil, fmt.Errorf("invalid decision: %v", c)
 		}
