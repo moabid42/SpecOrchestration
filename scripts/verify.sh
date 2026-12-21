@@ -44,7 +44,9 @@ else
  cmp templates/ci/verify.yml .github/workflows/verify.yml
  cmp templates/ci/renovate.json renovate.json
  cmp templates/ci/release-please-config.json release-please-config.json
- cmp templates/ci/manifest.json .release-please-manifest.json
+ version=$("$tmp/spor" --version | awk '{print $2}')
+ grep -Fxq "{\".\": \"$version\"}" .release-please-manifest.json
+ grep -Fxq "## $version" CHANGELOG.md
  cmp templates/pull-request/review.md .github/pull_request_template.md
 fi
 git diff --check
