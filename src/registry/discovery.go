@@ -43,7 +43,28 @@ func ResolveInventory(inv Inventory, changes Plan, readOnly bool) (Discovery, er
 	return d, err
 }
 
+// Only initialize overrides for a new registry. A missing policy file in
+// an established project needs recovery, even during a read-only lookup.
+func FreshPolicies() (bool, error) {
+	const file = Base + "overrides.yaml"
+	if _, err := os.Stat(file); !errors.Is(err, os.ErrNotExist) {
+		return false, err
+	}
+	for _, marker := range []string{"history.json", "rules", "stack.yaml", "index.yaml", "sources.lock"} {
+		if _, err := os.Lstat(Base + marker); err == nil {
+			return false, fmt.Errorf("missing %s, restore the policy index before continuing", file)
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
 func (d *Discovery) prepare(inv Inventory, dry, refresh, offline bool, out io.Writer) error {
+	fresh, err := FreshPolicies()
+	if err != nil {
+		return err
+	}
 	idx := Index{}
 	lock := Lock{}
 	if err := Optional(Base+"index.yaml", &idx); err != nil {
@@ -107,7 +128,7 @@ func (d *Discovery) prepare(inv Inventory, dry, refresh, offline bool, out io.Wr
 	plan[Base+"stack.yaml"] = JSON(inv)
 	plan[Base+"index.yaml"] = JSON(idx)
 	plan[Base+"sources.lock"] = JSON(lock)
-	if _, err := os.Stat(Base + "overrides.yaml"); errors.Is(err, os.ErrNotExist) {
+	if fresh {
 		plan[Base+"overrides.yaml"] = "{}\n"
 	}
 	d.Index, d.Lock = idx, lock

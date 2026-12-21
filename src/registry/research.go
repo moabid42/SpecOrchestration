@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -67,7 +68,7 @@ func research(c Component, offline bool) (reference, string, string, error) {
 				}
 				data = string(b)
 			}
-			if Hash(data) != d.SHA256 || !strings.Contains(data, d.Section) || !strings.Contains(data, c.Version) {
+			if Hash(data) != d.SHA256 || !strings.Contains(data, d.Section) || !mentionsVersion(data, c.Version) {
 				continue
 			}
 			if result.text != "" && result.text != d.Summary {
@@ -95,4 +96,15 @@ func research(c Component, offline bool) (reference, string, string, error) {
 		return ref, "", "", nil
 	}
 	return ref, "2026-12-21", Hash(ref.source + "\n" + ref.section + "\n" + ref.text), nil
+}
+
+// Allow a conventional v prefix and sentence punctuation. A longer
+// dotted version, pre-release or build identifier is a different version.
+func mentionsVersion(text, version string) bool {
+	pattern := `(^|[^[:alnum:]_.+-])`
+	if !strings.HasPrefix(version, "v") {
+		pattern += "v?"
+	}
+	re, err := regexp.Compile(pattern + regexp.QuoteMeta(version) + `($|[^[:alnum:]_.+-]|[.]($|[^[:alnum:]]))`)
+	return err == nil && re.MatchString(text)
 }

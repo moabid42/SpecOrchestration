@@ -191,3 +191,32 @@ func TestRemovedTask(t *testing.T) {
 		t.Fatal("obsolete selector changed the project")
 	}
 }
+
+func TestReviewTestPaths(t *testing.T) {
+	for path, want := range map[string]bool{"tests/main.py": true, "service/tests/main.py": true, "tests": true, "contests/main.py": false, "src/main.py": false} {
+		got, err := actionTags("review", path, nil)
+		if err != nil || got["tests"] != want {
+			t.Errorf("%s: %v %v", path, got, err)
+		}
+	}
+}
+
+func TestPackageGuidance(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("SPOR_STANDARDS", "")
+	const snapshot = "Routing 1.0.0 v1.0.0"
+	var docs []registry.Document
+	for topic, v := range map[string]string{"@demo/lib": "1.0.0", "example.org/Widget": "v1.0.0"} {
+		docs = append(docs, registry.Document{Topic: topic, Version: v, Source: "https://example.invalid/", OfficialHost: "example.invalid", Section: "Routing", Reviewed: "2026-01-01", Snapshot: snapshot, SHA256: registry.Hash(snapshot), Summary: "Guide for " + topic})
+	}
+	t.Setenv("SPOR_LIBRARY", "library.json")
+	if err := (registry.Plan{"library.json": registry.JSON(docs), "package.json": `{"dependencies":{"@demo/lib":"1.0.0"}}`, "go.mod": "module example.org/service\n\ngo 1.26.12\nrequire example.org/Widget v1.0.0\n"}).Commit(); err != nil {
+		t.Fatal(err)
+	}
+	for topic, path := range map[string]string{"@demo/lib": "main.js", "example.org/Widget": "main.go"} {
+		result, err := resolve("review", path, 1200, false, false, topic)
+		if err != nil || !strings.Contains(result, "Guide for "+topic) || strings.Count(result, "Guide for ") != 1 {
+			t.Errorf("%s: %s %v", topic, result, err)
+		}
+	}
+}

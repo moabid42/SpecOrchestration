@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"specorchestration/src/registry"
 	"strings"
 )
@@ -47,12 +48,13 @@ func pathTags(t tags, path string) {
 	if strings.HasPrefix(path, ".github/workflows/") {
 		t["ci"] = true
 	}
-	if strings.Contains(path, "/tests/") || strings.HasPrefix(filepath.Base(path), "test_") || strings.HasSuffix(path, "_test.go") {
+	if slices.Contains(strings.Split(path, "/"), "tests") || strings.HasPrefix(filepath.Base(path), "test_") || strings.HasSuffix(path, "_test.go") {
 		t["tests"] = true
 	}
 }
 
-var tagName = regexp.MustCompile(`^[a-z0-9_][a-z0-9_-]*$`)
+// Include qualified package names, keeping each flag a single term.
+var tagName = regexp.MustCompile(`^@?[A-Za-z0-9_][A-Za-z0-9_.~-]*(/[A-Za-z0-9_][A-Za-z0-9_.~-]*)*$`)
 
 func actionTags(action, path string, extra []string) (tags, error) {
 	if actions[action] == "" {

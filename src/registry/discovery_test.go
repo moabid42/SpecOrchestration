@@ -55,3 +55,67 @@ func TestSupportTools(t *testing.T) {
 		t.Fatal("invalid source digest accepted")
 	}
 }
+
+func TestInventoryCollisions(t *testing.T) {
+	t.Chdir(t.TempDir())
+	put(t, "go.mod", "module example.org/service\n\ngo 1.26.12\n")
+	put(t, "openapi.json", "json")
+	put(t, "openapi.yaml", "yaml")
+	put(t, "package.json", `{"dependencies":{"contract":"1","go":"2"}}`)
+	if err := DiscoverForTask(); err != nil {
+		t.Fatal(err)
+	}
+	var idx Index
+	if err := Read(Base+"index.yaml", &idx); err != nil {
+		t.Fatal(err)
+	}
+	if idx["contract"].When != "api" || idx["contract"].Strength != "require" || idx["go"].Version != "1.26.12" {
+		t.Error("package displaced a built-in component")
+	}
+	for _, path := range []string{"go.mod", "openapi.json", "openapi.yaml", "package.json"} {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		changed := string(data) + " updated"
+		switch path {
+		case "go.mod":
+			changed = "module example.org/service\n\ngo 1.26.11\n"
+		case "package.json":
+			changed = `{"dependencies":{"contract":"2","go":"2"}}`
+		}
+		put(t, path, changed)
+		if Check() == nil {
+			t.Errorf("missed change to %s", path)
+		}
+		put(t, path, string(data))
+		if err := Check(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestGoRequirements(t *testing.T) {
+	t.Chdir(t.TempDir())
+	put(t, "go.mod", `module example.org/service
+
+go 1.26.12
+require example.org/helper v1.2.3 // indirect
+require(
+	"example.org/app" v1.2.4 // indirect
+	example.org/lib v1.0.0
+)
+exclude (
+	example.org/removed v1.2.5
+)
+`)
+	inv, err := Scan()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for topic, v := range map[string]string{"example.org/helper": "v1.2.3", "example.org/app": "v1.2.4", "example.org/lib": "v1.0.0", "example.org/removed": ""} {
+		if got := inv[ID(topic, ".")].Version; got != v {
+			t.Errorf("%s: got %q want %q", topic, got, v)
+		}
+	}
+}

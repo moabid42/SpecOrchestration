@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -32,6 +33,59 @@ func ID(topic, dir string) string {
 func (inv Inventory) add(topic, dir, v, when string) {
 	inv[ID(topic, dir)] = Component{topic, dir, v, when}
 }
+
+// Built-in topics have their own triggers and evidence. A package named
+// "go" or "contract" cannot own that slot, even before a manifest appears.
+func (inv Inventory) dependency(ecosystem, name, dir, version, when string) {
+	switch name {
+	case "go", "go-test", "cli", "docs", "commits", "contract", "api", "list", "pagination", "retry", "github-actions", "shell", "python", "node":
+		name = ecosystem + ":" + name
+		when = strings.ReplaceAll(name, ":", "-")
+	}
+	inv.add(name, dir, version, when)
+}
+
+// Read only require directives. Indentation also occurs in exclude,
+// replace and retract blocks, and comments are common on indirect pins.
+func (inv Inventory) goRequirements(dir, data string) error {
+	block := ""
+	for line := range strings.Lines(data) {
+		line, _, _ = strings.Cut(line, "//")
+		line = strings.TrimSpace(line)
+		if line == ")" {
+			block = ""
+			continue
+		}
+		if strings.HasSuffix(line, "(") {
+			block = strings.TrimSpace(strings.TrimSuffix(line, "("))
+			continue
+		}
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			continue
+		}
+		if block == "" && fields[0] == "require" {
+			fields = fields[1:]
+		} else if block != "require" {
+			continue
+		}
+		if len(fields) != 2 {
+			return fmt.Errorf("invalid Go requirement in %s", dir)
+		}
+		for i, field := range fields {
+			if strings.HasPrefix(field, "\"") {
+				value, err := strconv.Unquote(field)
+				if err != nil {
+					return err
+				}
+				fields[i] = value
+			}
+		}
+		inv.dependency("gomod", fields[0], dir, fields[1], "go."+fields[0])
+	}
+	return nil
+}
+
 func Scan() (Inventory, error) { return ScanWith() }
 
 // ScanWith accounts for planned components before assigning source files
@@ -50,6 +104,7 @@ func ScanWith(planned ...Component) (Inventory, error) {
 	}
 	sources := Inventory{}
 	pins := map[string]string{}
+	contracts := map[string]string{}
 	err := filepath.WalkDir(".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -94,8 +149,8 @@ func ScanWith(planned ...Component) (Inventory, error) {
 				return fmt.Errorf("missing go version in %s", p)
 			}
 			inv.add("go", dir, v[1], "go")
-			for _, m := range regexp.MustCompile(`(?m)^(?:require\s+|[ \t]+)(\S+)\s+(v\S+)[ \t]*$`).FindAllStringSubmatch(s, -1) {
-				inv.add(m[1], dir, m[2], "go."+m[1])
+			if err := inv.goRequirements(dir, s); err != nil {
+				return err
 			}
 		case "package.json":
 			var pkg struct {
@@ -107,7 +162,7 @@ func ScanWith(planned ...Component) (Inventory, error) {
 			}
 			for _, deps := range []map[string]string{pkg.Dependencies, pkg.DevDependencies} {
 				for dep, v := range deps {
-					inv.add(dep, dir, v, dep)
+					inv.dependency("npm", dep, dir, v, dep)
 				}
 			}
 			if v := pkg.Engines["node"]; v != "" {
@@ -138,10 +193,18 @@ func ScanWith(planned ...Component) (Inventory, error) {
 				if dep == "pytest" {
 					when = "python.tests"
 				}
-				inv.add(dep, dir, m[2], when)
+				inv.dependency("pypi", dep, dir, m[2], when)
 			}
 		case "openapi.json", "openapi.yaml":
-			inv.add("contract", dir, Hash(s), "api")
+			// WalkDir visits JSON before YAML. Keep the existing single-file
+			// digest and cover both declarations when both are present.
+			digest := Hash(s)
+			if name == "openapi.json" {
+				contracts[dir] = digest
+			} else if first, ok := contracts[dir]; ok {
+				digest = Hash(first + "\n" + digest)
+			}
+			inv.add("contract", dir, digest, "api")
 		}
 		return nil
 	})

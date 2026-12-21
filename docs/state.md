@@ -51,6 +51,18 @@ the lifecycle smoke test and a repeat update preview passed. The agent
 follows this policy. Git itself does not enforce remote consent.
 Keep the project and wiki commits local pending review.
 
+## Registry audit fixes
+
+The registry and context resolver now protect a missing policy index,
+track both OpenAPI files, separate reserved package names, parse Go
+requirements, check snapshot version boundaries and match package and
+test paths. Regression cases in src and src/registry reproduced the failures
+before repair. All Go tests and `spor verify .` passed after repair.
+See [standards](standards.md) for recovery and routing.
+Re-run discovery when adopting these inventory changes. Existing generated
+Go checkers embed a copy of the scanner and need the same inventory.go
+when updating projects that use the changed declarations.
+
 ## Verification and resume
 
 The [verification record](verification.md#version-021) covers local tests,

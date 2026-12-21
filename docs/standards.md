@@ -10,6 +10,10 @@ editing the guide and lock together. Obsolete evidence stays archived.
 The scanner walks source paths, Go modules, Python pins and simple dependency
 declarations, npm manifests, TypeScript settings and OpenAPI contracts. It
 skips hidden, generated and vendor trees and never reads lockfile bodies.
+Go requirements include indirect pins and exclude entries in other directive
+blocks. When both openapi.json and openapi.yaml exist in one directory,
+the contract digest covers both. Dependencies sharing protected names use
+qualified topics such as `npm:contract` with trigger `npm-contract`.
 Only changes to scanned declarations affect inventory. Use the package
 manager and review the lockfile diff to check resolved versions.
 Use `.engineering/decisions.json` for new languages, intended versions,
@@ -32,7 +36,10 @@ project for new sources. After verifying maintainer ownership, migration
 notes and version, record Topic, Version, Source (fixed HTTPS URL), Section,
 OfficialHost, Reviewed (YYYY-MM-DD), Summary and SHA256 of the response.
 Supply Snapshot with the version and section for offline research or
-leave it empty to fetch that URL on a miss. `SPOR_OFFLINE=1` disables requests.
+leave it empty to fetch that URL on a miss. The snapshot must contain the
+complete version token. For example, 1.20 cannot establish coverage for 1.2.
+Review older locked documents with `spor standards refresh --dry-run` and
+investigate pending sources before relying on them. `SPOR_OFFLINE=1` disables requests.
 No project strings are interpolated into requests. Never point this variable
 at an untrusted repository file. The library is a trust root, not an
 independent proof of authorship. Conflicting summaries block adoption.
@@ -67,7 +74,11 @@ language, test, workflow and Markdown tags. For `docs` and `commit`,
 only the action and explicit tags apply. Directory targets inspect immediate
 source extensions. Use a file for mixed directories. Dot-separated trigger
 terms must all match. Supply additional terms with repeated `--tag` flags
-in action mode. A project rule for `go.bug-fix.tenant-id` matches
+in action mode. A top-level `tests/` directory and nested `tests/` directories
+both select the tests tag. For package guides, pass the full package name
+as one tag, for example `--tag @demo/lib` or `--tag example.org/Widget`
+on a Go file. Keep the case and punctuation from the manifest.
+A project rule for `go.bug-fix.tenant-id` matches
 `--action bug-fix --path service.go --tag tenant-id` without changes to Go.
 
 Inspect the scoped index and overrides for relevant terms. Use `--tag cli`
@@ -112,7 +123,10 @@ reviewed inverse. Confirm first with the owner when modifying enforcement.
 Use `--reason` for rationale and `--check exists:relative/path` for a required
 artifact. Preferences never block verification. Set Conflict in overrides.yaml
 to record an unresolved binding decision. Resolve it explicitly before work.
-The index references immutable wording in rules/. History keeps prior wording.
+The index references immutable wording in rules/.
+If overrides.yaml is missing from an established registry, restore the
+reviewed index from version control or backup. Discovery only initializes
+an empty index in a new registry. History keeps prior wording.
 Only override policies enforce `Check`. Older discovered entries with an unused
 `Check` field still load and drop the field on rewrite. Put required file checks
 in project overrides and test them with `spor standards check --offline`.

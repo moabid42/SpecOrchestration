@@ -88,3 +88,17 @@ func TestUnknownStack(t *testing.T) {
 		t.Fatal("override changed")
 	}
 }
+
+func TestSnapshotVersionBoundary(t *testing.T) {
+	lib := t.TempDir() + "/library.json"
+	t.Setenv("SPOR_LIBRARY", lib)
+	for text, valid := range map[string]bool{"11.20": false, "1.20": false, "1.2.0": false, "1.2-rc1": false, "v1.2.": true, "1.2": true} {
+		snapshot := "Routing for " + text
+		doc := Document{Topic: "quill", Version: "1.2", Source: "https://example.invalid/", OfficialHost: "example.invalid", Section: "Routing", Reviewed: "2026-01-01", Snapshot: snapshot, SHA256: Hash(snapshot), Summary: "Use routes"}
+		put(t, lib, JSON([]Document{doc}))
+		ref, _, _, err := research(Component{Topic: "quill", Version: "1.2"}, true)
+		if err != nil || (ref.text != "") != valid {
+			t.Errorf("%s: %v %v", text, ref, err)
+		}
+	}
+}

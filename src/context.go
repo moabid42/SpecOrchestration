@@ -120,7 +120,14 @@ func (q contextRequest) resolve() (string, error) {
 	}
 	for _, id := range registry.Keys(idx) {
 		r := idx[id]
-		match := nearest[r.Topic] == r.Path && t.matches(r.When)
+		// A dotted package name is one tag. Keep conjunction semantics
+		// for policy triggers and existing multi-tag callers.
+		matched := t.matches(r.When)
+		if t[r.Topic] {
+			prefix, qualified := strings.CutSuffix(r.When, "."+r.Topic)
+			matched = matched || r.When == r.Topic || (qualified && t[prefix])
+		}
+		match := nearest[r.Topic] == r.Path && matched
 		if !match {
 			if q.excluded {
 				fmt.Fprintln(&out, "excluded", id, r.Path, r.When)

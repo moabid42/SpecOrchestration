@@ -94,3 +94,35 @@ func TestConflictingRulesAndResume(t *testing.T) {
 		t.Fatal("stale revision succeeded")
 	}
 }
+
+func TestMissingPolicyIndex(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("SPOR_STANDARDS", "")
+	if err := registry.DiscoverForTask(); err != nil {
+		t.Fatal(err)
+	}
+	if err := standards([]string{"apply", "project", "require", "--id", "plan", "--when", "tests", "--check", "exists:TestPlan.md", "--confirm", "Keep a plan"}); err != nil {
+		t.Fatal(err)
+	}
+	const index = registry.Base + "overrides.yaml"
+	if err := os.Rename(index, "saved"); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"context", "--action", "audit"}, {"context", "--action", "test"},
+		{"standards", "discover"}, {"standards", "apply", "project", "prefer", "Other"},
+	} {
+		if err := run(args); err == nil || !strings.Contains(err.Error(), "overrides.yaml") {
+			t.Errorf("%v: %v", args, err)
+		}
+	}
+	if _, err := os.Stat(index); !os.IsNotExist(err) {
+		t.Fatal("missing policy index was recreated")
+	}
+	if err := os.Rename("saved", index); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Check(); err == nil || !strings.Contains(err.Error(), "TestPlan.md") {
+		t.Fatal("lost requirement", err)
+	}
+}

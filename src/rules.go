@@ -35,7 +35,16 @@ func policies(scope string) (registry.Policies, string, error) {
 		return nil, "", e
 	}
 	p := registry.Policies{}
-	if e := registry.Optional(file, &p); e != nil {
+	if scope == "project" {
+		fresh, err := registry.FreshPolicies()
+		if err != nil || fresh {
+			return p, file, err
+		}
+		e = registry.Read(file, &p)
+	} else {
+		e = registry.Optional(file, &p)
+	}
+	if e != nil {
 		return nil, "", e
 	}
 	if p == nil {
