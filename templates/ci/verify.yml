@@ -36,3 +36,9 @@ jobs:
           "$(go env GOPATH)/bin/actionlint"
           "$(go env GOPATH)/bin/gitleaks" git --redact --no-banner .
           "$(go env GOPATH)/bin/govulncheck" ./...
+      - name: Exercise local installation and failure cases
+        if: hashFiles('tests/smoke/lifecycle.sh') != ''
+        run: |
+          sh tests/smoke/install.sh
+          sh tests/smoke/lifecycle.sh
+          PATH="$(go env GOPATH)/bin:$PATH" sh tests/failure-cases/scanner.sh

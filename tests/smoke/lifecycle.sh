@@ -1,0 +1,96 @@
+#!/bin/sh
+set -eu
+root=$(pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export GOCACHE="$(go env GOCACHE)" GOMODCACHE="$(go env GOMODCACHE)"
+export HOME="$tmp/home" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+export GIT_AUTHOR_NAME=Fixture GIT_AUTHOR_EMAIL=fixture@example.invalid
+export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+unset SPOR_STANDARDS SPOR_LIBRARY
+mkdir "$HOME"
+export PREFIX="$HOME/isolated tools"
+./scripts/install.sh
+export PATH="$PREFIX/bin:$PATH"
+cd "$HOME"
+spor doctor
+reject() {
+ reason=$1
+ shift
+ if "$@" > "$tmp/failure" 2>&1; then echo "unexpected success: $*"; exit 1; else result=$?; fi
+ grep -qi "$reason" "$tmp/failure" || { cat "$tmp/failure"; exit 1; }
+ echo "expected rejection ($result): $reason"
+}
+app="$HOME/first app"
+spor bootstrap "$app" --profile go --dry-run
+test ! -e "$app"
+spor bootstrap "$app" --profile go
+cd "$app"
+test -z "$(git remote)"
+git switch -c feat/demo
+git add .
+reject imperative git commit -m bad
+reject imperative git commit -m 'feat: greet users. Add tests'
+reject imperative git commit -m 'feat: greet users' -m 'a body'
+reject imperative git commit -m 'feat: greet users' -m 'Signed-off-by: Fixture'
+git commit -qm 'feat: greet users by name'
+sh .engineering/commit-check.sh range HEAD
+spor bootstrap "$app" --profile go
+spor install --scope project --dry-run
+spor install --scope project
+spor install --scope project
+spor update . --dry-run
+spor update .
+spor uninstall --scope project --dry-run
+test -z "$(git status --porcelain)"
+spor verify .
+git checkout-index --all --prefix="$tmp/clean/"
+(cd "$tmp/clean" && git init -q && sh scripts/verify.sh && test "$(NAME=Ada go run .)" = "Hello, Ada!")
+sourcefile=internal/greeting/greeting.go
+testfile=internal/greeting/greeting_test.go
+sed 's/Hello, Ada!/Wrong!/' "$testfile" > "$tmp/test"
+cp "$tmp/test" "$testfile"
+reject TestFor spor verify .
+git restore "$testfile"
+sed 's/func For/func  For/' "$sourcefile" > "$tmp/source"
+cp "$tmp/source" "$sourcefile"
+reject format spor verify .
+git add "$sourcefile"
+reject gofmt git commit -m 'style: format greetings'
+git restore --source=HEAD --staged --worktree "$sourcefile"
+sed 's/Hello, Ada!/Drift!/' README.md > "$tmp/docs"
+cp "$tmp/docs" README.md
+reject 'example drift' spor verify .
+git restore README.md
+printf '\n' >> "$sourcefile"
+sed 's/import "strings"/import ("strings"; _ "os")/' "$sourcefile" | gofmt > "$tmp/source"
+cp "$tmp/source" "$sourcefile"
+reject architecture spor verify .
+git restore "$sourcefile"
+echo '{}' > .engineering/standards/index.yaml
+reject unregistered spor standards check --offline
+git restore .engineering/standards/index.yaml
+spor verify .
+echo 'preserved' >> AGENTS.md
+spor update .
+cp AGENTS.md "$tmp/safe"
+sed 's/Identify/Edited/' AGENTS.md > "$tmp/edited"
+cp "$tmp/edited" AGENTS.md
+reject conflict spor update .
+reject conflict spor uninstall --scope project
+cmp AGENTS.md "$tmp/edited"
+cp "$tmp/safe" AGENTS.md
+spor uninstall --scope project
+test "$(cat AGENTS.md)" = preserved
+test ! -e .git/hooks/commit-msg
+test -e main.go
+git init -q "$tmp/history"
+cd "$tmp/history"
+git commit --allow-empty -qm 'bad earlier commit'
+git commit --allow-empty -qm 'fix: handle empty input'
+reject 'invalid commit' sh "$root/.engineering/commit-check.sh" range HEAD
+echo 'original' >AGENTS.md
+spor install --scope project
+spor uninstall --scope project
+test "$(cat AGENTS.md)" = original
+printf 'lifecycle passed\n'

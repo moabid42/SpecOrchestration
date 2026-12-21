@@ -27,3 +27,11 @@ a disposable app before adoption. Keep unrelated repositories untouched.
 Require explicit environment approval before publication or deployment.
 Smoke test the version, doctor and a fresh bootstrap. Restore the last
 reviewed build and revert the associated configuration commit on failure.
+
+## Reproduce lifecycle evidence
+
+From the checkout run `sh tests/smoke/install.sh` and
+`sh tests/smoke/lifecycle.sh`. With the pinned Gitleaks binary on PATH
+also run `sh tests/failure-cases/scanner.sh`. These tests use private
+temporary paths and synthetic identities. They assert failure reasons,
+restore the fixtures and delete their temporary homes on exit.
