@@ -2,5 +2,5 @@ package specorchestration
 
 import "embed"
 
-//go:embed skills
+//go:embed skills adapters templates
 var Assets embed.FS

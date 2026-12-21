@@ -13,6 +13,7 @@ var revision = "dev"
 
 const usage = `spor - local engineering workflow
   spor --version | --help | doctor
+  spor install|uninstall --scope project [--dry-run] | update [DIR] [--dry-run]
   spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID
   spor standards show|diff|apply|history|revert project|global [options]
   spor context --task TEXT --path PATH [--explain] [--show-excluded] [--budget N]`
@@ -28,6 +29,10 @@ func run(args []string) error {
 	if len(args) == 0 {
 		fmt.Println(usage)
 		return nil
+	}
+	switch args[0] {
+	case "install", "uninstall", "update":
+		return projectCommand(args[0], args[1:])
 	}
 	if args[0] == "context" {
 		return contextCommand(args[1:])

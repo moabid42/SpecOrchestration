@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+sh .engineering/commit-check.sh message "$1"

@@ -1,0 +1,14 @@
+{
+  "Version": "0.1.0",
+  "Instructions": "AGENTS.md",
+  "Prefix": "",
+  "Created": true,
+  "Hashes": {
+    ".agents/skills/update-standard/SKILL.md": "db25d02170a4139e08f9eeb2badf13d6f548882b56105e5e0f21c74afa8a9e89",
+    ".engineering/commit-check.sh": "d49f983ad6b080177cd955ba49d07e781d9d57e49f0f2024003077e6d1117afb",
+    ".engineering/workflow.md": "2f32603c5139c7960f5736ff1fcfead56b5f188fe7bb82151cb5486e2b57901c",
+    ".git/hooks/commit-msg": "21c2d60450838cc8e201cf39066e57e6076ab7aa2119c958f519f15e2c9ecd8a",
+    ".git/hooks/pre-commit": "5f5b6414d89e3fa16674014aabee81d59d85bddf5038928145c5267f2f2279fe",
+    "AGENTS.md": "3310aa33ea9b4cc7cb994a6594ec85c4671d35a0840f04b8108a87e72fafdfb6"
+  }
+}
