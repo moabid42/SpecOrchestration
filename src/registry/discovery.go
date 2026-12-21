@@ -7,32 +7,62 @@ import (
 	"os"
 )
 
+// Discovery keeps the selected registry and any newly resolved guides together.
+// Read-only actions can use the same evidence without installing it.
+type Discovery struct {
+	Index   Index
+	Lock    Lock
+	Changes Plan
+}
+
 func Discover(dry, refresh bool) error { return discover(dry, refresh, os.Stdout) }
 func DiscoverForTask() error           { return discover(false, false, io.Discard) }
+
 func discover(dry, refresh bool, out io.Writer) error {
 	inv, err := Scan()
 	if err != nil {
 		return err
 	}
-	idx := Index{}
-	lock := Lock{}
-	if err = Optional(Base+"index.yaml", &idx); err != nil {
+	d := Discovery{Changes: Plan{}}
+	if err := d.prepare(inv, dry, refresh, false, out); err != nil {
 		return err
 	}
-	if err = Optional(Base+"sources.lock", &lock); err != nil {
+	return d.Changes.Write(dry, out)
+}
+
+// ResolveInventory reuses a scan and includes newly requested topics in the same write.
+func ResolveInventory(inv Inventory, changes Plan, readOnly bool) (Discovery, error) {
+	if changes == nil {
+		changes = Plan{}
+	}
+	d := Discovery{Changes: changes}
+	err := d.prepare(inv, false, false, readOnly, io.Discard)
+	if err == nil && !readOnly {
+		err = d.Changes.Write(false, io.Discard)
+	}
+	return d, err
+}
+
+func (d *Discovery) prepare(inv Inventory, dry, refresh, offline bool, out io.Writer) error {
+	idx := Index{}
+	lock := Lock{}
+	if err := Optional(Base+"index.yaml", &idx); err != nil {
+		return err
+	}
+	if err := Optional(Base+"sources.lock", &lock); err != nil {
 		return err
 	}
 	if idx == nil || lock == nil {
 		return errors.New("invalid registry")
 	}
-	plan := Plan{}
+	plan := d.Changes
 	for _, id := range Keys(inv) {
 		c := inv[id]
 		old, exists := idx[id]
 		if exists && c == old.Component && old.Status == "verified" && !refresh {
 			continue
 		}
-		ref, reviewed, digest, err := research(c)
+		ref, reviewed, digest, err := research(c, offline)
 		if err != nil {
 			return err
 		}
@@ -80,5 +110,6 @@ func discover(dry, refresh bool, out io.Writer) error {
 	if _, err := os.Stat(Base + "overrides.yaml"); errors.Is(err, os.ErrNotExist) {
 		plan[Base+"overrides.yaml"] = "{}\n"
 	}
-	return plan.Write(dry, out)
+	d.Index, d.Lock = idx, lock
+	return nil
 }

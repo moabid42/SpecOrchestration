@@ -3,7 +3,6 @@ package main
 import (
 	"flag"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -42,18 +41,9 @@ func intent(task, path string) (tags, string) {
 	if strings.HasSuffix(path, ".md") || has("docs|readme|documentation") {
 		return tags{"docs": true}, "documentation"
 	}
-	if lang := registry.Language(path); lang != "" {
-		t[lang] = true
-	} else if st, e := os.Stat(path); e == nil && st.IsDir() {
-		entries, _ := os.ReadDir(path)
-		for _, f := range entries {
-			if lang := registry.Language(f.Name()); lang != "" {
-				t[lang] = true
-			}
-		}
-	}
-	t["ci"] = has("ci|workflow") || strings.HasPrefix(path, ".github/workflows/")
-	t["tests"] = has("test|tests|testing|pytest") || strings.Contains(path, "/tests/") || strings.HasPrefix(filepath.Base(path), "test_") || strings.HasSuffix(path, "_test.go")
+	pathTags(t, path)
+	t["ci"] = t["ci"] || has("ci|workflow")
+	t["tests"] = t["tests"] || has("test|tests|testing|pytest")
 	t["retry"] = has("retry|retries")
 	t["api"] = has("rest|api|endpoint|pagination|paginated") || t["retry"]
 	t["server"] = t["api"] && !has("client|retry|retries")
@@ -87,10 +77,10 @@ func intent(task, path string) (tags, string) {
 }
 
 // Register only requested domains under the closest observed component.
-func cover(t tags, path string) error {
+func cover(t tags, path string, readOnly bool) (registry.Discovery, error) {
 	inv, e := registry.Scan()
 	if e != nil {
-		return e
+		return registry.Discovery{}, e
 	}
 	root := "."
 	for _, c := range inv {
@@ -101,16 +91,14 @@ func cover(t tags, path string) error {
 	var topics []registry.Component
 	name := registry.Base + "topics.json"
 	if err := registry.Optional(name, &topics); err != nil {
-		return err
+		return registry.Discovery{}, err
 	}
 	changed := false
-	for _, topic := range []string{"api", "list", "pagination", "retry"} {
-		when := "server"
-		if topic == "retry" {
-			when = "retry"
-		} else if topic != "api" {
-			when += "." + topic
-		}
+	triggers := map[string]string{
+		"api": "server", "list": "server.list", "pagination": "server.pagination", "retry": "retry",
+	}
+	for _, topic := range registry.Keys(triggers) {
+		when := triggers[topic]
 		if !t.matches(when) {
 			continue
 		}
@@ -121,55 +109,77 @@ func cover(t tags, path string) error {
 			}
 		}
 		if !covered {
-			topics = append(topics, registry.Component{Topic: topic, Path: root, Version: "design", When: when})
+			c := registry.Component{Topic: topic, Path: root, Version: "design", When: when}
+			topics = append(topics, c)
+			inv[registry.ID(topic, root)] = c
 			changed = true
 		}
 	}
+	changes := registry.Plan{}
 	if changed {
-		if err := (registry.Plan{name: registry.JSON(topics)}).Write(false, io.Discard); err != nil {
-			return err
-		}
+		changes[name] = registry.JSON(topics)
 	}
-	return registry.DiscoverForTask()
+	return registry.ResolveInventory(inv, changes, readOnly)
 }
 
-func resolve(task, path string, budget int, explain, excluded bool) (string, error) {
-	path = filepath.Clean(path)
-	if !filepath.IsLocal(path) || task == "" || budget < 1 {
-		return "", fmt.Errorf("require task, relative path and positive budget")
+type contextRequest struct {
+	task, action, path string
+	extra              []string
+	budget             int
+	explain, excluded  bool
+}
+
+func (q contextRequest) resolve() (string, error) {
+	path := filepath.Clean(q.path)
+	if !filepath.IsLocal(path) || q.budget < 1 {
+		return "", fmt.Errorf("require relative path and positive budget")
 	}
-	t, skill := intent(task, path)
-	if err := cover(t, path); err != nil {
+	var t tags
+	var skill string
+	if q.action != "" {
+		var err error
+		t, err = actionTags(q.action, path, q.extra)
+		if err != nil {
+			return "", err
+		}
+		skill = actions[q.action]
+	} else {
+		if strings.TrimSpace(q.task) == "" || len(q.extra) > 0 {
+			return "", fmt.Errorf("provide --action NAME [--tag TERM] or --task TEXT")
+		}
+		t, skill = intent(q.task, path)
+	}
+	readOnly := q.action == "brainstorm" || q.action == "audit" || q.action == "explain"
+	d, err := cover(t, path, readOnly)
+	if err != nil {
 		return "", err
 	}
-	var idx registry.Index
-	var lock registry.Lock
-	if err := registry.Read(registry.Base+"index.yaml", &idx); err != nil {
-		return "", err
-	}
-	if err := registry.Read(registry.Base+"sources.lock", &lock); err != nil {
-		return "", err
-	}
+	idx, lock := d.Index, d.Lock
 	var out strings.Builder
 	total := 0
 	emit := func(id, why, file, body string) {
 		tokens := (len(body) + 3) / 4
 		total += tokens
 		fmt.Fprintf(&out, "[%s] %s\n", id, strings.TrimSpace(body))
-		if explain {
+		if q.explain {
 			fmt.Fprintf(&out, "  matched %s from %s (~%d tokens)\n", why, file, tokens)
+		}
+	}
+	// The nearest scope shadows its parent even when its trigger is inactive.
+	// All matching directories are ancestors of the same target.
+	nearest := make(map[string]string)
+	for _, r := range idx {
+		if inside(path, r.Path) {
+			if prior, ok := nearest[r.Topic]; !ok || inside(r.Path, prior) {
+				nearest[r.Topic] = r.Path
+			}
 		}
 	}
 	for _, id := range registry.Keys(idx) {
 		r := idx[id]
-		match := inside(path, r.Path) && t.matches(r.When)
-		for _, other := range idx {
-			if other.Topic == r.Topic && other.Path != r.Path && inside(other.Path, r.Path) && inside(path, other.Path) {
-				match = false
-			}
-		}
+		match := nearest[r.Topic] == r.Path && t.matches(r.When)
 		if !match {
-			if excluded {
+			if q.excluded {
 				fmt.Fprintln(&out, "excluded", id, r.Path, r.When)
 			}
 			continue
@@ -185,14 +195,20 @@ func resolve(task, path string, budget int, explain, excluded bool) (string, err
 			return "", fmt.Errorf("invalid guide %s", id)
 		}
 		file := registry.Base + r.File
-		b, e := readGuide(file)
-		if e != nil {
-			return "", e
+		body, pending := d.Changes[file]
+		if readOnly && pending {
+			file += " (in memory)"
+		} else {
+			b, e := readGuide(file)
+			if e != nil {
+				return "", e
+			}
+			body = string(b)
 		}
-		if registry.Hash(string(b)) != lock[id].GuideHash {
+		if registry.Hash(body) != lock[id].GuideHash {
 			return "", fmt.Errorf("changed guide %s", id)
 		}
-		emit(id, r.Strength+" "+r.Path+" "+r.When, file, string(b))
+		emit(id, r.Strength+" "+r.Path+" "+r.When, file, body)
 	}
 	if err := selectRules(t, emit); err != nil {
 		return "", err
@@ -206,35 +222,56 @@ func resolve(task, path string, budget int, explain, excluded bool) (string, err
 		_, body, _ := strings.Cut(string(b), "\n---\n")
 		emit(skill+" checklist", "action", file, body)
 	}
-	if t["commit"] {
+	if skill == "commits" {
 		diff, e := exec.Command("git", "diff", "--cached", "--stat").Output()
 		if e != nil {
 			return "", e
 		}
 		fmt.Fprintln(&out, "staged", strings.TrimSpace(string(diff)))
 	}
-	if total > budget {
+	if total > q.budget {
 		fmt.Fprintln(&out, "split task: guidance exceeds soft budget, retain all requirements")
 	}
-	if explain {
-		fmt.Fprintf(&out, "~%d/%d guidance tokens, host overhead excluded\n", total, budget)
+	if q.explain {
+		fmt.Fprintf(&out, "~%d/%d guidance tokens, host overhead excluded\n", total, q.budget)
 	}
 	return out.String(), nil
 }
-func contextCommand(a []string) error {
+
+func resolveContext(a []string) (string, error) {
 	f := flag.NewFlagSet("context", flag.ContinueOnError)
-	task := f.String("task", "", "intent")
-	path := f.String("path", ".", "target")
-	budget := f.Int("budget", 1200, "soft token target")
-	explain := f.Bool("explain", false, "trace matches")
-	excluded := f.Bool("show-excluded", false, "trace exclusions")
-	if e := f.Parse(a); e != nil {
-		return e
+	var q contextRequest
+
+	selector := func(dest *string) func(string) error {
+		return func(value string) error {
+			if q.action != "" || q.task != "" || strings.TrimSpace(value) == "" {
+				return fmt.Errorf("provide exactly one --action or --task")
+			}
+			*dest = value
+			return nil
+		}
 	}
-	if len(f.Args()) != 0 {
-		return fmt.Errorf("unexpected context arguments")
+	f.Func("action", "one of "+strings.Join(registry.Keys(actions), ", "), selector(&q.action))
+	f.Func("task", "infer action from free text", selector(&q.task))
+	f.Func("tag", "additional trigger term for --action (repeatable)", func(value string) error { q.extra = append(q.extra, value); return nil })
+	f.StringVar(&q.path, "path", ".", "target")
+	f.IntVar(&q.budget, "budget", 1200, "soft token target")
+	f.BoolVar(&q.explain, "explain", false, "trace matches")
+	f.BoolVar(&q.excluded, "show-excluded", false, "trace exclusions")
+	if err := f.Parse(a); err != nil {
+		return "", err
 	}
-	result, err := resolve(*task, *path, *budget, *explain, *excluded)
+	if f.NArg() != 0 {
+		return "", fmt.Errorf("unexpected context arguments")
+	}
+	return q.resolve()
+}
+
+func contextCommand(a []string) error {
+	result, err := resolveContext(a)
+	if err == flag.ErrHelp {
+		return nil
+	}
 	if err == nil {
 		fmt.Print(result)
 	}

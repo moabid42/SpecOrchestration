@@ -35,12 +35,18 @@ else
  go build -o "$tmp/spor" ./src
  "$tmp/spor" --help | grep -q 'spor context'
  "$tmp/spor" context --task "review CLI command handling" --path src --explain | grep -q 'matched prefer src go.cli'
+ "$tmp/spor" skills validate
+ "$tmp/spor" skills explain spor-implement --scope builtin | grep -q 'action implement -> skills/implementation/SKILL.md'
+ "$tmp/spor" skills test spor-implement
+ test -f docs/skills.md
  grep -Fq 'spor doctor' README.md
  test -f docs/standards.md
  cmp templates/ci/verify.yml .github/workflows/verify.yml
  cmp templates/ci/renovate.json renovate.json
  cmp templates/ci/release-please-config.json release-please-config.json
- cmp templates/ci/manifest.json .release-please-manifest.json
+ version=$("$tmp/spor" --version | awk '{print $2}')
+ grep -Fxq "{\".\": \"$version\"}" .release-please-manifest.json
+ grep -Fxq "## $version" CHANGELOG.md
  cmp templates/pull-request/review.md .github/pull_request_template.md
 fi
 git diff --check

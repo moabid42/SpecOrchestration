@@ -1,0 +1,49 @@
+# Let the agent choose the action
+
+The request “Users see an empty greeting” describes a symptom. The agent
+can inspect the expected behavior and decide whether this needs a fix or
+a new feature. A keyword rule needs a particular phrase to make that
+distinction. Both approaches can still use the same local CLI from
+[ADR 001](001-local-go-cli.md).
+
+## Decision
+
+Codex chooses the action, target and domain terms. A project skill guides
+the conversation or change. Spor selects scoped rules and one compact
+checklist for each step. The agent interprets the results, writes tests
+and docs, runs verification and reports the outcome.
+
+```mermaid
+flowchart TD
+    U["User request"] --> A["Codex chooses a skill and component"]
+    A --> C["spor context with action, path and tags"]
+    C --> I["Scan once and resolve the local registry"]
+    I --> G["Select scoped guides and one Markdown checklist"]
+    G --> D{"Current goal"}
+    D -->|Discuss| P["Save an agreed plan in the checkpoint"]
+    P -->|User requests implementation| A
+    D -->|Explain or audit| R["Report evidence and limits"]
+    D -->|Change code| T["Resolve tests, code and docs for their paths"]
+    T --> V["Run spor verify and review the diff"]
+    V -->|Authorized| K["Resolve commit guidance and commit"]
+```
+
+For a regression in a Go test file, free text can select the test
+checklist before checking for a bug. Explicit `bug-fix` retains the Go
+test guidance and selects the defect checklist. When writing the
+regression itself, the agent requests `test`. Existing `--task` callers
+keep their original routing. The two forms are mutually exclusive.
+
+## Consequences
+
+The agent can omit an important tag. Check applicable trigger metadata
+and use `--explain --show-excluded` to investigate. New domain terms
+can be used in project rules without changing Go. The CLI still owns
+the action vocabulary, built-in topic defaults, integrity checks and
+soft budget estimate. It scans once per invocation and keeps no persistent
+source index. Read-only actions resolve new evidence in memory offline.
+Their results may differ from later online discovery.
+
+The [project skills](../../README.md#use-the-codex-skills) can hand off
+a saved plan across chats. The user controls chat history and authorizes
+implementation. Spor does not launch a model or change sessions.

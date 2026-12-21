@@ -1,21 +1,66 @@
 # Work one verified slice at a time
 
 Compare Git status and history with the latest project checkpoint and any
-existing OpenSpec, Spec Kit or GSD state. Use a single state file. Keep the
-objective, decisions, changed paths, completed checks, risks and next step.
-Never infer permission to commit, push, publish or deploy.
+existing OpenSpec, Spec Kit or GSD state. Use one checkpoint (default
+`docs/state.md`). Keep the objective, decisions, changed paths, completed
+checks, risks and next step. Never infer permission to commit, push,
+publish or deploy.
 
-1. For a new product resolve `spor context --task "product discovery"`.
-   Ask about missing intent once, then settle the smallest testable slice.
-2. Run `spor standards discover` before scaffolding and after stack changes.
-   Resolve `spor context --task "discover standards"` for missing evidence.
-   Stop for binding conflicts. Use `spor standards check --offline`.
-3. Before each action use `spor context --task "intent" --path target`.
-   Re-resolve on scope changes. Avoid unrelated modules. For new code
-   select "write tests", reproduce red, implement, run green and refactor.
-   Compare reversible alternatives against the same examples. Stop after
-   repeated identical failures and record the evidence.
-4. Update docs, run `spor verify .` and inspect both diffs. Fix issues and
-   rerun. Keep a regression or verified solution note for durable lessons.
-5. If authorized, resolve "commit", review raw staged changes and commit one
-   coherent change. Save the checkpoint. Resume in a fresh session if needed.
+At the Git root run `spor context --action NAME --path PATH` per component
+and action. Choose the most specific relevant file. Add `--tag TERM` for
+each relevant project trigger in the scoped index and overrides, including
+domain terms such as `cli`, `server` with `pagination`, or `retry`. Use
+`spor context --help` for actions. Re-resolve on scope changes. Follow
+the checklist. Avoid unrelated modules.
+
+For discussion, security review or a question, use `brainstorm`, `audit`
+or `explain`. These lookups are offline and read-only. Report coverage
+gaps. Keep the tree unchanged for discussion and review. For an agreed
+plan or requested guide, use the docs workflow on that artifact.
+
+## Deliver a change
+
+1. For a new product resolve `product-discovery`. Ask about missing intent
+   once, then settle the smallest testable slice. Run `spor standards discover`
+   before scaffolding and after stack changes. Resolve `discover-standards`
+   for missing evidence. Stop for binding conflicts. Use
+   `spor standards check --offline`.
+2. Resolve `implement` or `bug-fix` for the affected code. For other work
+   select the matching action, such as `refactor`, `dependencies` or `ci`.
+   Compare reversible alternatives against the same examples.
+3. Handle tests and docs without waiting for a separate request. Resolve
+   `test` on the test path, demonstrate the expected failure, implement,
+   run green and refactor. Stop repeating identical failures and record
+   evidence. Resolve `docs` on affected pages, update behavior, examples
+   and setup as needed and verify the examples.
+4. Run `spor verify .` in a trusted checkout. Inspect staged and unstaged
+   changes and new files. Fix issues and rerun. Keep a regression or
+   verified solution note for durable lessons. Save the checkpoint.
+5. Only when authorized, resolve `commit`. Stage just the tested change
+   and its docs. Review the full staged patch and commit one coherent
+   change following the checklist. Report checks and remaining risks.
+
+## Change a skill
+
+For a requested skill edit, default to the project. Only use personal scope
+on explicit request. Add `--scope personal` to each skill command then.
+Keep personal drafts, reports and history outside the project. If maintaining
+Spor's shipped defaults by request, edit `skills/NAME/SKILL.md` in the
+toolkit, test, rebuild and preview `spor update .` before syncing instead.
+
+1. For project changes resolve `implement` and `test` on the intended
+   `.agents/skills/NAME/SKILL.md` path. Never hand-edit the managed copy.
+   Run `spor skills diff NAME --file FILE` on the complete Markdown draft.
+   Check the patch for conflicts and unintended changes.
+2. Run `spor skills test NAME --file FILE --keep`. In the disposable project,
+   use the draft on a realistic example and check an adjacent failure or
+   exclusion. Adapt the printed exercise to the requested change. Inspect
+   outputs, side effects and any regression. Keep tests local, use synthetic
+   inputs, and skip external actions. Report what actually ran. Remove
+   only the disposable workspace you created after inspection.
+3. Apply the reviewed draft with `spor skills apply NAME --file FILE --revision HASH --reason "why"`
+   using the preview revision. On stale state, inspect again. Check
+   `spor skills validate`, `spor skills show NAME` and the effective source.
+   Delete your temporary draft. Report the ID and `spor skills revert NAME ID`.
+   For project edits, finish the delivery workflow above including examples,
+   verification and checkpoint. Keep personal verification in the fixture.

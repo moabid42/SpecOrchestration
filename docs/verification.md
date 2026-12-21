@@ -7,7 +7,7 @@ Use [automation](automation.md) to reproduce the disposable suites.
 | Area | Local result |
 | --- | --- |
 | Source build and user installation | Passed in a temporary home and user prefix. Reinstallation and rollback preserved unrelated files. A modified binary blocked replacement and removal. |
-| Native and installed verification | Passed gofmt, vet, tests, race detector, coverage, build, example and architecture gates. Toolkit statement coverage was 69.1%. |
+| Native and installed verification | Passed gofmt, vet, tests, race detector, coverage, build, example and architecture gates. Toolkit statement coverage was 71.8% after the action routing change. |
 | Discovery | Seven verified entries with no pending research. A live official Go release page matched the reviewed digest. Loopback TLS evidence was fetched once across two runs. Unofficial, conflicting, stale and offline sources were tested. |
 | Scope changes | Added a synthetic framework to a service and changed its version. The stable scoped rule changed, unrelated evidence and overrides stayed intact, and CLI context excluded it. |
 | Resolver | All six mixed-stack cases passed. A read probe and sentinel checked isolation. Tiny budgets retained required rules. |
@@ -17,6 +17,51 @@ Use [automation](automation.md) to reproduce the disposable suites.
 | Scanners | actionlint, Gitleaks history scan and govulncheck passed. A synthetic match was detected and redacted. |
 | Host | A fresh Codex process sent the policy, resolver instruction and skill metadata to an isolated loopback request recorder. The Go guide and handoff were absent. No model generated a response. |
 | External services | Hosted CI, repository protection, GitHub Apps, publishing and deployment are unverified and inactive in this setup. |
+
+## Codex workflows
+
+A fresh local Codex app server with an isolated home listed all six
+repository skills as enabled. A disposable project upgraded from the
+previous one-skill installation. A second update reported no changes.
+The ownership tests reject unowned and edited skills.
+
+In a bootstrapped Go project, one agent used `$spor-brainstorm` to save a
+plan for a configurable greeting. A second agent received just the
+`$spor-implement` prompt with the checkpoint path and heading. It added
+formatter and CLI tests, implemented the feature, updated the examples
+and verified both default and custom greetings. This exercised the
+file handoff independently of any interactive session controls.
+
+The action tests cover explicit dispatch on test files, custom tags,
+nested scopes, invalid input and offline previews. The loopback fixture
+observed zero requests during a read-only preview. The [workflow diagram](adr/002-agent-actions.md)
+rendered locally with Mermaid 11.17.2.
+
+## Skill management
+
+The [skill guide](skills.md) covers the new commands. The first failing
+cases rejected `skills list` and `diff --file`, lacked the new project
+entries and could not test a draft. The Go suite now exercises all four
+steps plus stale drafts, ownership conflicts, release of an override,
+dependent skills, symlink rejection and personal scope isolation.
+
+The previous six-skill installation upgraded in a path containing spaces.
+Repeating the update was clean. A local Codex app server discovered all
+eight enabled project entries. Each passed its disposable CLI check.
+Independent agents used the new skills in separate greeting projects.
+
+- `$spor-create` installed a read-only greeting trace, tested padded and
+  blank input and checked that a request to change behavior was excluded.
+  The generated Markdown wrapped an action across two lines. A regression
+  test reproduced the missing reference and now covers that case.
+- `$spor-improve` revised the project implementation workflow to report
+  a command and observed result on user-visible CLI changes. Its exercise
+  added a prefix and checked the report against a test-only case.
+
+Both projects passed verification and both skill changes were undone by ID.
+These exercises sample agent decisions. Repeat with representative inputs
+when changing behavior. The verification script runs the deterministic
+checks offline.
 
 ## Reversible experiment
 
@@ -30,10 +75,10 @@ changing the product code.
 
 ## Context example
 
-`spor context --task "review CLI command handling" --path src --explain --show-excluded`
+`spor context --action review --tag cli --path src --explain --show-excluded`
 selected flag handling, Go formatting and code review at approximately
 104 of 1,200 guidance tokens. It excluded commits, documentation, CI, Go
-tests and shell. The separate project instruction file measured 850 bytes
+tests and shell. The separate project instruction file measured 902 bytes
 with markers. Host framing and skill metadata are outside that estimate.
 
 ## Implementation commits

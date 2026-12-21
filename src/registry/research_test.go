@@ -34,8 +34,12 @@ func TestUnknownStack(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	discover()
 	id := ID(c.Topic, c.Path)
+	preview, err := ResolveInventory(Inventory{id: c}, Plan{}, true)
+	if err != nil || preview.Index[id].Status != "pending" || calls.Load() != 0 {
+		t.Fatalf("read-only discovery fetched evidence: %v %v", preview, err)
+	}
+	discover()
 	body, err := os.ReadFile(Base + guide(id))
 	if err != nil || !strings.Contains(string(body), doc.Summary) {
 		t.Fatal(err)

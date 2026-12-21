@@ -38,14 +38,42 @@ independent proof of authorship. Conflicting summaries block adoption.
 
 ## Task routing
 
-Run `spor context --task "review CLI command handling" --path src --explain`.
-Use a separate call per component and action. The index is re-evaluated
-each time. Dot-separated trigger terms must all match, for example
-`python.tests`. Directory targets inspect immediate source extensions.
-Give a file path for mixed directories. The resolver discovers missing
-API, list, pagination and retry topics in topics.json, then selects the
-nearest matching guidance and one embedded action checklist. Use
-`--show-excluded` to see skipped metadata and `--budget 300` for a smaller
+Choose one action per component and step. The agent identifies the intent
+and supplies the action directly. Try these from the Spor checkout.
+
+```sh
+spor context --action bug-fix --path src/context.go --tag cli --explain
+spor context --action test --path src/context_test.go
+spor context --action docs --path README.md
+spor context --action audit --path src/integration.go
+spor context --help
+```
+
+`--action` selects exactly one checklist even on a test or Markdown file.
+`--task "review CLI command handling"` remains available for free-text
+classification. Use one form at a time. Neither form starts Codex.
+
+The action name is a trigger term. `test` adds `tests`. Paths supply
+language, test, workflow and Markdown tags. For `docs` and `commit`,
+only the action and explicit tags apply. Directory targets inspect immediate
+source extensions. Use a file for mixed directories. Dot-separated trigger
+terms must all match. Supply additional terms with repeated `--tag` flags
+in action mode. A project rule for `go.bug-fix.tenant-id` matches
+`--action bug-fix --path service.go --tag tenant-id` without changes to Go.
+
+Inspect the scoped index and overrides for relevant terms. Use `--tag cli`
+for CLI handling, `--tag server --tag pagination` for a paginated collection
+and `--tag retry` for client retries. Both server and retry imply API
+contract coverage. Pagination adds the list term. The resolver discovers
+missing API, list, pagination and retry topics in topics.json.
+
+Each invocation scans once. The `brainstorm`, `audit` and `explain` actions
+resolve offline in memory, including any newly selected topics. Other
+actions and free-text tasks can persist discovery. The `--explain` flag
+traces selection for any action. `--action explain` retrieves the checklist
+for explaining a project concept.
+
+Use `--show-excluded` to see skipped metadata and `--budget 300` for a smaller
 soft target. Estimates use four bytes per token and exclude host text.
 When prompted to split, resume with one objective, decisions, changed
 paths and pending checks. Commit context summarizes the staged diff.

@@ -39,3 +39,62 @@ func TestOwnership(t *testing.T) {
 		t.Fatalf("restored %q", result)
 	}
 }
+
+func TestManagedSkills(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := exec.Command("git", "init", "-q").Run(); err != nil {
+		t.Fatal(err)
+	}
+	skills := []string{"spor-implement", "spor-fix", "spor-brainstorm", "spor-audit", "spor-explain", "update-standard", "spor-improve", "spor-create"}
+	first := ".agents/skills/spor-fix/SKILL.md"
+	if err := os.MkdirAll(".agents/skills/spor-fix", 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(first, []byte("local"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if integrate("install", false) == nil {
+		t.Fatal("overwrote local skill")
+	}
+	if _, err := os.Stat(manifest); !os.IsNotExist(err) {
+		t.Fatal("partial installation")
+	}
+	if err := os.Remove(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := integrate("install", false); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range skills {
+		file := "skills/" + name + "/SKILL.md"
+		got, err := os.ReadFile(".agents/" + file)
+		if err != nil || string(got) != asset(file) {
+			t.Fatalf("%s: %v", name, err)
+		}
+	}
+	if err := os.WriteFile(first, []byte("edited"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range []string{"update", "uninstall"} {
+		if integrate(op, false) == nil {
+			t.Errorf("%s accepted changed skill", op)
+		}
+	}
+	if err := os.Remove(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := integrate("update", false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := integrate("uninstall", false); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range skills {
+		if _, err := os.Stat(".agents/skills/" + name + "/SKILL.md"); !os.IsNotExist(err) {
+			t.Errorf("left skill %s", name)
+		}
+	}
+}

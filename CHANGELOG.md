@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- Route work through 17 explicit actions with scoped tags and checklists. Keep free-text routing for existing callers.
+- Resolve brainstorm, audit and explanation requests offline without changing the registry.
+- Add seven Codex workflows alongside update-standard, including plan handoffs across chats.
+- Inspect, compare, validate and test workflows in disposable Go projects.
+- Preserve project and personal overrides with revision checks, history and reversible edits.
+
 ## 0.1.0
 
 - Build and install spor from source with a local SHA-256 receipt.

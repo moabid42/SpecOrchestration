@@ -35,7 +35,7 @@ type Document struct{ Topic, Version, Source, Section, Reviewed, OfficialHost, S
 var client = &http.Client{Timeout: 6 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 // Only a machine-selected library can supply URLs. No project data enters a request.
-func research(c Component) (reference, string, string, error) {
+func research(c Component, offline bool) (reference, string, string, error) {
 	if lib := os.Getenv("SPOR_LIBRARY"); lib != "" {
 		var docs []Document
 		if err := Read(lib, &docs); err != nil {
@@ -55,7 +55,7 @@ func research(c Component) (reference, string, string, error) {
 				continue
 			}
 			data := d.Snapshot
-			if data == "" && os.Getenv("SPOR_OFFLINE") != "1" {
+			if data == "" && !offline && os.Getenv("SPOR_OFFLINE") != "1" {
 				resp, err := client.Get(d.Source)
 				if err != nil {
 					continue

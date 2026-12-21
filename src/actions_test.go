@@ -1,0 +1,121 @@
+package main
+
+import (
+	"os"
+	"os/exec"
+	"specorchestration/src/registry"
+	"strings"
+	"testing"
+)
+
+func runContext(t *testing.T, args ...string) string {
+	t.Helper()
+	result, err := resolveContext(args)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return result
+}
+
+func TestExplicitActions(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("SPOR_STANDARDS", "")
+	if err := exec.Command("git", "init", "-q").Run(); err != nil {
+		t.Fatal(err)
+	}
+	if err := (registry.Plan{"go.mod": "module example\n\ngo 1.26.12\n", "service_test.go": "package example\n", "openapi.yaml": "published"}).Commit(false); err != nil {
+		t.Fatal(err)
+	}
+	if e := standards([]string{"apply", "project", "require", "--id", "access", "--when", "go.bug-fix.tenant-id", "Check tenant identity"}); e != nil {
+		t.Fatal(e)
+	}
+	got := runContext(t, "--action", "bug-fix", "--path", "service_test.go", "--tag", "tenant-id", "--tag", "api", "--budget", "1", "--explain")
+	for _, want := range []string{"[bug-fixes checklist]", "[go-test]", "[contract]", "Check tenant identity", "split task", "~"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %s in %s", want, got)
+		}
+	}
+	for action, check := range map[string]string{
+		"implement":          "implementation",
+		"bug-fix":            "bug-fixes",
+		"test":               "writing-tests",
+		"docs":               "documentation",
+		"commit":             "commits",
+		"review":             "code-review",
+		"refactor":           "refactoring",
+		"ci":                 "ci-setup",
+		"dependencies":       "dependencies",
+		"architecture":       "architecture-review",
+		"release":            "release-preparation",
+		"bootstrap":          "bootstrap",
+		"product-discovery":  "product-discovery",
+		"discover-standards": "discover-standards",
+	} {
+		got := runContext(t, "--action", action, "--path", "service.go")
+		if strings.Count(got, " checklist]") != 1 || !strings.Contains(got, "["+check+" checklist]") || strings.Contains(got, "[access]") || strings.Contains(got, "[contract]") {
+			t.Errorf("%s: %s", action, got)
+		}
+		if (action == "test") != strings.Contains(got, "[go-test]") || (action == "commit") != strings.Contains(got, "staged ") || (action == "docs") != strings.Contains(got, "[docs]") {
+			t.Errorf("%s: %s", action, got)
+		}
+	}
+	if err := registry.Check(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestReadOnlyActions(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("SPOR_STANDARDS", "")
+	if err := os.WriteFile("app.py", nil, 0644); err != nil {
+		t.Fatal(err)
+	}
+	for action, check := range map[string]string{"brainstorm": "brainstorming", "audit": "security-audit", "explain": "explanation"} {
+		got := runContext(t, "--action", action, "--path", "app.py", "--tag", "server", "--explain")
+		if !strings.Contains(got, "in memory") {
+			t.Errorf("missing origin of transient guidance: %s", got)
+		}
+		if !strings.Contains(got, "[python]") || !strings.Contains(got, "[api]") || !strings.Contains(got, "["+check+" checklist]") {
+			t.Errorf("%s: %s", action, got)
+		}
+		if _, err := os.Stat(".engineering"); !os.IsNotExist(err) {
+			t.Fatal("read-only context wrote registry")
+		}
+	}
+	if err := registry.Discover(false, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(registry.Base+"guides/python.md", []byte("edited"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := contextCommand([]string{"--action", "audit", "--path", "app.py"}); err == nil || !strings.Contains(err.Error(), "changed guide") {
+		t.Fatal(err)
+	}
+}
+
+func TestInvalidActions(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, args := range [][]string{
+		{"--action", "../update-standard"},
+		{"--action", "unknown"},
+		{"--task", "fix", "--action", "commit"},
+		{"--task", "review", "--tag", "api"},
+		{"--action", "implement", "--tag", "two words"},
+		{"--action", "implement", "--path", "../app.go"},
+		{"--action", "implement", "--budget", "0"},
+		{"--action", "test", "--action", "commit"},
+	} {
+		if err := contextCommand(args); err == nil {
+			t.Errorf("accepted %v", args)
+		}
+	}
+	if _, err := os.Stat(".engineering"); !os.IsNotExist(err) {
+		t.Fatal("invalid context changed registry")
+	}
+}
+
+func TestContextHelp(t *testing.T) {
+	if err := run([]string{"context", "--help"}); err != nil {
+		t.Fatal(err)
+	}
+}

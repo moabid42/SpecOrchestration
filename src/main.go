@@ -7,7 +7,7 @@ import (
 	"runtime"
 )
 
-const version = "0.1.0"
+const version = "0.1.1"
 
 var revision = "dev"
 
@@ -17,7 +17,9 @@ const usage = `spor - local engineering workflow
   spor install|uninstall --scope project [--dry-run] | update [DIR] [--dry-run]
   spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID
   spor standards show|diff|apply|history|revert project|global [options]
-  spor context --task TEXT --path PATH [--explain] [--show-excluded] [--budget N]`
+  spor skills list|show|explain|diff|apply|history|revert|validate|test [options] | skills --help
+  spor context (--action NAME [--tag TERM]... | --task TEXT) --path PATH [--explain] [--show-excluded] [--budget N]
+  spor context --help lists actions`
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -32,6 +34,8 @@ func run(args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "skills":
+		return skillsCommand(args[1:])
 	case "bootstrap":
 		return bootstrap(args[1:])
 	case "verify":
