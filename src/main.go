@@ -12,7 +12,8 @@ const version = "0.1.0"
 var revision = "dev"
 
 const usage = `spor - local engineering workflow
-  spor --version | --help | doctor`
+  spor --version | --help | doctor
+  spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID`
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -25,6 +26,9 @@ func run(args []string) error {
 	if len(args) == 0 {
 		fmt.Println(usage)
 		return nil
+	}
+	if args[0] == "standards" {
+		return standards(args[1:])
 	}
 	if len(args) == 1 {
 		switch args[0] {

@@ -1,0 +1,42 @@
+{
+  "cli-25a6634263": {
+    "Source": "https://pkg.go.dev/flag@go1.25.2#FlagSet.Parse",
+    "Section": "Parsing",
+    "Version": "1.25.2",
+    "Reviewed": "2026-12-21",
+    "Digest": "bdce3cf16b98fd1db530a0e06c1f5fc2399fd6ef740626bd5cf1f1fd938b878b",
+    "GuideHash": "55f3d3d870419770991e0a9fa1947501938724a7d1b3f4f17416812f567045ed"
+  },
+  "commits": {
+    "Source": "https://www.conventionalcommits.org/en/v1.0.0/#specification",
+    "Section": "Specification",
+    "Version": "1.0.0",
+    "Reviewed": "2026-12-21",
+    "Digest": "fd23b0d4a8139d2795654ea46b0420c3404a6854110c7fca385d30c76715787b",
+    "GuideHash": "fac7f26d86487745d3476ad023e064a6ae20fdfc51ab035541234affe07c9342"
+  },
+  "docs": {
+    "Source": "project",
+    "Section": "Documentation",
+    "Version": "local",
+    "Reviewed": "2026-12-21",
+    "Digest": "a5f6a4222ef2b3eb44aabd4693b7fc8ded71886ff826c5293529a2f6af063542",
+    "GuideHash": "93cdc3ccc3059f8710f8e4c3089c44fad91dc5260e6fcc3069ac8957030dcca6"
+  },
+  "go": {
+    "Source": "https://pkg.go.dev/cmd/gofmt@go1.25.2",
+    "Section": "Usage",
+    "Version": "1.25.2",
+    "Reviewed": "2026-12-21",
+    "Digest": "40f02a012aaa98661be67def69e700771c2f42930066361e0f35a91aac47f571",
+    "GuideHash": "c0a080deed9c4c5ca7c11f26b85d3922ac0cf76f38b5e6166d162346bce5de7e"
+  },
+  "go-test": {
+    "Source": "https://pkg.go.dev/testing@go1.25.2",
+    "Section": "Overview",
+    "Version": "1.25.2",
+    "Reviewed": "2026-12-21",
+    "Digest": "b357e51182f87d2ae50c9f73b612a44dd434f6aa67c93be6626ebd3770d6f6d0",
+    "GuideHash": "482656d9c11cec43fe6b0529abfb0fabe34f64773ffcbf963027f9d48f073efe"
+  }
+}

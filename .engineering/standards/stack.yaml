@@ -1,0 +1,32 @@
+{
+  "cli-25a6634263": {
+    "Topic": "cli",
+    "Path": "src",
+    "Version": "1.25.2",
+    "When": "go.cli"
+  },
+  "commits": {
+    "Topic": "commits",
+    "Path": ".",
+    "Version": "1.0.0",
+    "When": "commit"
+  },
+  "docs": {
+    "Topic": "docs",
+    "Path": ".",
+    "Version": "local",
+    "When": "docs"
+  },
+  "go": {
+    "Topic": "go",
+    "Path": ".",
+    "Version": "1.25.2",
+    "When": "go"
+  },
+  "go-test": {
+    "Topic": "go-test",
+    "Path": ".",
+    "Version": "1.25.2",
+    "When": "go.tests"
+  }
+}

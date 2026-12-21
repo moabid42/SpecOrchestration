@@ -1,0 +1,72 @@
+{
+  "cli-25a6634263": {
+    "Topic": "cli",
+    "Path": "src",
+    "Version": "1.25.2",
+    "When": "go.cli",
+    "ID": "cli-25a6634263",
+    "Strength": "prefer",
+    "Status": "verified",
+    "File": "guides/cli-25a6634263.md",
+    "Source": "https://pkg.go.dev/flag@go1.25.2#FlagSet.Parse",
+    "Section": "Parsing",
+    "Reviewed": "2026-12-21",
+    "Kind": "maintainer"
+  },
+  "commits": {
+    "Topic": "commits",
+    "Path": ".",
+    "Version": "1.0.0",
+    "When": "commit",
+    "ID": "commits",
+    "Strength": "require",
+    "Status": "verified",
+    "File": "guides/commits.md",
+    "Source": "https://www.conventionalcommits.org/en/v1.0.0/#specification",
+    "Section": "Specification",
+    "Reviewed": "2026-12-21",
+    "Kind": "specification + project"
+  },
+  "docs": {
+    "Topic": "docs",
+    "Path": ".",
+    "Version": "local",
+    "When": "docs",
+    "ID": "docs",
+    "Strength": "prefer",
+    "Status": "verified",
+    "File": "guides/docs.md",
+    "Source": "project",
+    "Section": "Documentation",
+    "Reviewed": "2026-12-21",
+    "Kind": "convention"
+  },
+  "go": {
+    "Topic": "go",
+    "Path": ".",
+    "Version": "1.25.2",
+    "When": "go",
+    "ID": "go",
+    "Strength": "prefer",
+    "Status": "verified",
+    "File": "guides/go.md",
+    "Source": "https://pkg.go.dev/cmd/gofmt@go1.25.2",
+    "Section": "Usage",
+    "Reviewed": "2026-12-21",
+    "Kind": "maintainer"
+  },
+  "go-test": {
+    "Topic": "go-test",
+    "Path": ".",
+    "Version": "1.25.2",
+    "When": "go.tests",
+    "ID": "go-test",
+    "Strength": "prefer",
+    "Status": "verified",
+    "File": "guides/go-test.md",
+    "Source": "https://pkg.go.dev/testing@go1.25.2",
+    "Section": "Overview",
+    "Reviewed": "2026-12-21",
+    "Kind": "maintainer"
+  }
+}
