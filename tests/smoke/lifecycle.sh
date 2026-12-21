@@ -21,6 +21,49 @@ reject() {
  grep -qi "$reason" "$tmp/failure" || { cat "$tmp/failure"; exit 1; }
  echo "expected rejection ($result): $reason"
 }
+# Discovery in a managed root, interrupted planning and a separate setup request.
+(
+ git init -q "$HOME/invoice manager"
+ cd "$HOME/invoice manager"
+ spor install --scope project
+ spor standards discover
+ spor skills explain spor-brainstorm | grep -q 'references spor-scaffold'
+ spor skills explain spor-scaffold | grep -q 'references spor-implement'
+ spor context --action brainstorm --path . --tag server
+ spor context --action product-discovery --path . --tag server
+ test ! -e .engineering/standards/topics.json
+ mkdir docs
+ printf '## Invoice Manager MVP\nIncomplete. Next decision is the module path.\n' > docs/state.md
+ spor context --action product-discovery --path . --tag server
+ grep -q 'Incomplete' docs/state.md
+ printf '## Invoice Manager MVP\nAgreed. Export one invoice. Go module example.org/invoices.\n' > docs/state.md
+ cp docs/state.md "$tmp/plan"
+ spor scaffold . --module example.org/invoices --dry-run > "$tmp/preview"
+ test ! -e go.mod
+ spor scaffold . --module example.org/invoices > "$tmp/applied"
+ cmp "$tmp/preview" "$tmp/applied"
+ cmp docs/state.md "$tmp/plan"
+ spor scaffold . --module example.org/invoices --dry-run > "$tmp/repeat"
+ test ! -s "$tmp/repeat"
+ reject conflict spor scaffold . --module example.org/other
+ spor verify .
+ spor context --action implement --path invoice.go
+ spor context --action test --path invoice_test.go
+ printf 'package invoice\n\nfunc Export() string { return "invoice" }\n' > invoice.go
+ cat > invoice_test.go <<'EOF'
+package invoice
+
+import "testing"
+
+func TestExport(t *testing.T) {
+	if Export() != "invoice" {
+		t.Fatal("missing invoice")
+	}
+}
+EOF
+ spor verify .
+ cmp docs/state.md "$tmp/plan"
+)
 app="$HOME/first app"
 spor bootstrap "$app" --profile go --dry-run
 test ! -e "$app"

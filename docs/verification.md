@@ -18,6 +18,26 @@ Use [automation](automation.md) to reproduce the disposable suites.
 | Host | A fresh Codex process sent the policy, resolver instruction and skill metadata to an isolated loopback request recorder. The Go guide and handoff were absent. No model generated a response. |
 | External services | Hosted CI, repository protection, GitHub Apps, publishing and deployment are unverified and inactive in this setup. |
 
+## Version 0.2.1
+
+- Reproduced registry writes on product discovery with a new server topic.
+  The read-only regression now passes. A disposable managed project kept
+  its checkpoint through discovery, setup and a synthetic first feature.
+- Tested previews, reruns, conflicts, symlinks, unmanaged targets and a
+  conflicting runtime decision. The Go foundation passed native verification.
+  The greeting sample and custom bootstrap adapter remain covered.
+- Built v0.2.0 from its tag. Upgraded a project with an override, rolled back
+  and upgraded again. Previews matched each update. The override survived
+  and the generated foundation verified under both versions.
+- Go tests, race detector, installer and lifecycle smoke tests, offline
+  standards, actionlint, Gitleaks with a synthetic detection test and
+  govulncheck passed. `spor verify .` reported 76.9% statement coverage
+  and exercised the nine bundled workflows. The pre-commit macOS arm64 build
+  from the working tree at `0b5116e` had SHA-256
+  `84a611b9f1daa5b5f3a66e08b4e0fb91cbc982f3f6c44fa3f9776e2640178752`.
+- The lifecycle suite simulates checkpoint text. It checks files and CLI
+  behavior. A live conversational interview and hosted CI remain unverified.
+
 ## Version 0.2.0
 
 The cleanup followed the v0.1.1 release of action routing and reversible

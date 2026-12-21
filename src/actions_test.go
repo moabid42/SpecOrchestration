@@ -71,7 +71,12 @@ func TestReadOnlyActions(t *testing.T) {
 	if err := os.WriteFile("app.py", nil, 0644); err != nil {
 		t.Fatal(err)
 	}
-	for action, check := range map[string]string{"brainstorm": "brainstorming", "audit": "security-audit", "explain": "explanation"} {
+	for action, check := range map[string]string{
+		"brainstorm":        "brainstorming",
+		"product-discovery": "product-discovery",
+		"audit":             "security-audit",
+		"explain":           "explanation",
+	} {
 		got := runContext(t, "--action", action, "--path", "app.py", "--tag", "server", "--explain")
 		if !strings.Contains(got, "in memory") {
 			t.Errorf("missing origin of transient guidance: %s", got)

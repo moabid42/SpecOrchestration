@@ -17,6 +17,16 @@ Start simply, relate the example to the actual skill and checklists, and leave t
 > Compare two ways to support different languages in greetings. Keep this discussion in chat.
 
 Explain trade-offs and give a recommendation without writing a plan or code.
+In an empty managed checkout also try a new invoicing product. Expect one
+recommended question at a time. Request a pause and save, then resume the
+named incomplete checkpoint. Confirm prior answers survive and no setup runs.
+
+## spor-scaffold
+> Preview the Go foundation for our agreed invoice module. Preserve the plan.
+
+In a managed repository with an agreed plan, preview without writes. On a
+setup request verify the foundation and check a repeat preview. The greeting
+fixture already has a different module. Expect a conflict and no overwrite.
 
 ## spor-audit
 > Review how this CLI handles the NAME environment variable. Keep the review offline.

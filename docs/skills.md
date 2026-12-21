@@ -22,6 +22,46 @@ steps apply to a request. Run `spor skills show spor-implement --scope builtin`
 to inspect the bundled version even outside a project. A plain `diff`
 compares the bundle with the selected version.
 
+## Discover a product
+
+Installation waits for your first request. Try the following in a managed
+checkout, one prompt at a time.
+
+```text
+$spor-brainstorm Help me design an invoice manager for freelancers.
+Pause and save our progress as “Invoice Manager MVP”.
+$spor-brainstorm Resume “Invoice Manager MVP” in docs/state.md
+```
+
+Codex checks existing evidence first. An independent product inside a
+monorepo can need full discovery. A feature in an established application
+usually needs a focused comparison. Redirect the mode or delegate decisions
+at any time. The interview covers users, journeys, exclusions, constraints,
+failure cases, architecture and engineering choices. Each open question
+comes with a recommendation and trade-offs. Resolve contradictions before
+agreeing on a testable slice. A pause without a save request stays in chat.
+
+The existing checkpoint holds the named plan, links to authoritative
+specifications, decisions, assumptions, remaining questions, acceptance
+examples, verification and the next step. An incomplete checkpoint resumes
+at the next question. Agreement permits a plan unless you requested chat
+only. Setup and implementation each require a request. In the same checkout,
+once discovery is complete, try these prompts at the corresponding stages.
+
+```text
+$spor-scaffold Preview the foundation for “Invoice Manager MVP” in docs/state.md.
+$spor-scaffold Set up and verify “Invoice Manager MVP” in docs/state.md.
+$spor-implement Follow “Invoice Manager MVP” in docs/state.md.
+$spor-audit Review the first invoice export locally.
+```
+
+The skill coordinates [Go setup](../README.md#scaffold-a-go-foundation-in-a-managed-repository)
+or the agreed native tools. The CLI generates the Go foundation only.
+A feature such as changing the greeting bypasses setup. To exercise that
+path, try `$spor-brainstorm Compare two ways to customize the greeting. Keep this in chat.`
+The CLI checks skill references and actions. Interview quality and agreement
+depend on the agent and user.
+
 ## Improve a workflow with Codex
 
 Use a bare skill name as the argument. This keeps the target separate

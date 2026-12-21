@@ -72,7 +72,8 @@ and `--tag retry` for client retries. Both server and retry imply API
 contract coverage. Pagination adds the list term. The resolver discovers
 missing API, list, pagination and retry topics in topics.json.
 
-Each invocation scans once. The `brainstorm`, `audit` and `explain` actions
+Each invocation scans once. The `brainstorm`, `product-discovery`, `audit` and
+`explain` actions
 resolve offline in memory, including any newly selected topics. Other
 actions can persist discovery. The `--explain` flag
 traces selection for any action. `--action explain` retrieves the checklist

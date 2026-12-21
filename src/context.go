@@ -92,7 +92,7 @@ func (q contextRequest) resolve() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	readOnly := q.action == "brainstorm" || q.action == "audit" || q.action == "explain"
+	readOnly := q.action == "brainstorm" || q.action == "product-discovery" || q.action == "audit" || q.action == "explain"
 	d, err := cover(t, path, readOnly)
 	if err != nil {
 		return "", err

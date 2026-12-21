@@ -13,17 +13,19 @@ domain terms such as `cli`, `server` with `pagination`, or `retry`. Use
 `spor context --help` for actions. Re-resolve on scope changes. Follow
 the checklist. Avoid unrelated modules.
 
-For discussion, security review or a question, use `brainstorm`, `audit`
-or `explain`. These lookups are offline and read-only. Report coverage
+For discussion, security review or a question, use `brainstorm`, `product-discovery`,
+`audit` or `explain`. These lookups are offline and read-only. Report coverage
 gaps. Keep the tree unchanged for discussion and review. For an agreed
-plan or requested guide, use the docs workflow on that artifact.
+plan, requested checkpoint or guide, use the docs workflow on that artifact.
 
 ## Deliver a change
 
-1. For a new product resolve `product-discovery`. Ask about missing intent
-   once, then settle the smallest testable slice. Run `spor standards discover`
-   before scaffolding and after stack changes. Resolve `discover-standards`
-   for missing evidence. Stop for binding conflicts. Use
+1. For a new product resolve `product-discovery`. Reuse agreed decisions.
+   Use $spor-brainstorm to resolve consequential gaps progressively with
+   recommendations until the first slice has clear acceptance examples.
+   Use $spor-scaffold only on a setup request. Existing features skip setup.
+   Run `spor standards discover` before scaffolding and after stack changes.
+   Resolve `discover-standards` for missing evidence. Stop for binding conflicts. Use
    `spor standards check --offline`.
 2. Resolve `implement` or `bug-fix` for the affected code. For other work
    select the matching action, such as `refactor`, `dependencies` or `ci`.

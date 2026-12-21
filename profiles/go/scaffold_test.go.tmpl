@@ -1,0 +1,21 @@
+package foundation
+
+import (
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestRuntimePin(t *testing.T) {
+	pin, err := os.ReadFile("../../.go-version")
+	if err != nil {
+		t.Fatal(err)
+	}
+	mod, err := os.ReadFile("../../go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(mod), "\ngo "+strings.TrimSpace(string(pin))+"\n") {
+		t.Fatal("keep go.mod and .go-version in sync")
+	}
+}

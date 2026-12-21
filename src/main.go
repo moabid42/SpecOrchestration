@@ -7,12 +7,13 @@ import (
 	"runtime"
 )
 
-const version = "0.2.0"
+const version = "0.2.1"
 
 var revision = "dev"
 
 const usage = `spor - local engineering workflow
   spor --version | --help | doctor
+  spor scaffold DIR [--profile go] [--module PATH] [--dry-run]
   spor bootstrap DIR --profile NAME [--decisions FILE] [--check-script FILE] [--automation] [--dry-run] | verify [DIR]
   spor install|uninstall --scope project [--dry-run] | update [DIR] [--dry-run]
   spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID
@@ -36,6 +37,8 @@ func run(args []string) error {
 	switch args[0] {
 	case "skills":
 		return skillsCommand(args[1:])
+	case "scaffold":
+		return scaffold(args[1:])
 	case "bootstrap":
 		return bootstrap(args[1:])
 	case "verify":

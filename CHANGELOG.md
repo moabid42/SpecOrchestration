@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1
+
+### Product discovery and scaffolding
+
+- Use `$spor-brainstorm` for an iterative product interview or a focused feature discussion. Save an agreed specification and plan, or request a partial checkpoint and resume at the next question.
+- Resolve `product-discovery` offline and in memory. Run `spor standards discover` explicitly to persist evidence after stack selection.
+- Use `$spor-scaffold` to establish and verify an agreed foundation before handing off to `$spor-implement`. Existing features skip setup.
+- Preview a Go foundation with `spor scaffold . --module example.org/invoices --dry-run` in an installed Git root. Keep existing plans, stop on file conflicts and rerun safely. The existing `bootstrap` command still creates sample projects and custom adapters.
+
+See the [upgrade and rollback instructions](README.md#upgrading-from-020) to refresh the nine bundled workflows and review overrides.
+
 ## 0.2.0
 
 ### Breaking changes

@@ -6,7 +6,10 @@ description: Build a requested feature or implement an agreed Spor plan, includi
 Follow “Deliver a change” in `.engineering/workflow.md`. For a handoff, find
 the named plan and reconcile its revision, assumptions and remaining examples
 with current changes. Resolve material scope differences. Prior authorization
-does not transfer between sessions.
+does not transfer between sessions. For incomplete discovery resume
+$spor-brainstorm. If a new product still needs a foundation, use
+$spor-scaffold only when setup is requested. Reuse verified foundations
+and go directly to implementation for existing features.
 
 Use `spor context --action implement --path PATH` per component with relevant
 tags. Identify the observable change and its compatibility boundary. Work

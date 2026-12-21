@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export GOTOOLCHAIN="go$(cat .go-version)"
+export PATH="$(go env GOROOT)/bin:$PATH"
+go mod verify
+go run ./.engineering/check
+unformatted=$(gofmt -l .)
+[ -z "$unformatted" ] || { echo "format: $unformatted" >&2; exit 1; }
+go vet ./...
+go test -count=1 ./...
+go build -mod=readonly ./...
+git diff --check

@@ -27,6 +27,14 @@ func Check() error {
 	if !maps.Equal(inv, saved) || len(idx) != len(inv) {
 		return errors.New("unregistered or changed component, run spor standards discover")
 	}
+	if err := CheckEvidence(inv, idx, lock, nil); err != nil {
+		return err
+	}
+	return CheckPolicies()
+}
+
+// CheckEvidence validates both installed guides and in-memory discoveries.
+func CheckEvidence(inv Inventory, idx Index, lock Lock, changes Plan) error {
 	for _, id := range Keys(inv) {
 		r := idx[id]
 		l := lock[id]
@@ -52,13 +60,20 @@ func Check() error {
 		if _, e := hex.DecodeString(l.Digest); e != nil {
 			return fmt.Errorf("invalid digest for %s", id)
 		}
-		b, err := os.ReadFile(Base + r.File)
-		if err != nil || Hash(string(b)) != l.GuideHash {
+		body, ok := changes[Base+r.File]
+		if !ok {
+			b, err := os.ReadFile(Base + r.File)
+			if err != nil {
+				return fmt.Errorf("missing or changed guide %s", id)
+			}
+			body = string(b)
+		}
+		if Hash(body) != l.GuideHash {
 			return fmt.Errorf("missing or changed guide %s", id)
 		}
-		if r.Kind != "reviewed document" && l.Digest != Hash(r.Source+"\n"+r.Section+"\n"+strings.TrimSuffix(string(b), "\n")) {
+		if r.Kind != "reviewed document" && l.Digest != Hash(r.Source+"\n"+r.Section+"\n"+strings.TrimSuffix(body, "\n")) {
 			return fmt.Errorf("invalid source digest for %s", id)
 		}
 	}
-	return CheckPolicies()
+	return nil
 }

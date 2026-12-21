@@ -20,8 +20,12 @@ flowchart TD
     C --> I["Scan once and resolve the local registry"]
     I --> G["Select scoped guides and one Markdown checklist"]
     G --> D{"Current goal"}
-    D -->|Discuss| P["Save an agreed plan in the checkpoint"]
-    P -->|User requests implementation| A
+    D -->|Discuss| B{"New product?"}
+    B -->|Yes| N["Interview and agree on a specification"]
+    N -->|Setup requested| S["Scaffold and verify the foundation"]
+    B -->|No| P["Agree on a focused feature plan"]
+    S -->|Implementation requested| A
+    P -->|Implementation requested| A
     D -->|Explain or audit| R["Report evidence and limits"]
     D -->|Change code| T["Resolve tests, code and docs for their paths"]
     T --> V["Run spor verify and review the diff"]

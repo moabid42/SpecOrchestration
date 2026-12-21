@@ -1,2 +1,6 @@
-Confirm decisions, check the target and preview a new directory. Discover standards before scaffolding. Inspect generated hooks and CI. Start the slice in an isolated checkout.
-Preview the selected profile with `--dry-run`. Stop if an unrelated target exists. Record a working example and the verification result.
+Check the agreed stack, acceptance example, target and existing files.
+Preview with --dry-run. Use bootstrap for a new sample or custom adapter
+and scaffold for a Go foundation in a managed Git root. Preserve checkpoints
+and local work. Stop on conflicts. Discover standards before generation and
+after stack changes. Inspect dependencies, hooks, verification, CI and scans.
+Verify offline coverage and a baseline test. Record results and rollback.

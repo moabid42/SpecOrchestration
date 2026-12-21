@@ -19,6 +19,20 @@ Run `go test ./...` and `tests/smoke/install.sh` to test without a user install.
 Read [standards discovery](docs/standards.md) to add a component or
 review offline coverage. Run `spor standards check --offline` before committing.
 
+## Upgrading from 0.2.0
+
+Rebuild with `./scripts/install.sh`, review `spor update . --dry-run` and
+run `spor update .` in each managed checkout. Check `spor skills validate`
+and review overrides with `spor skills list` and `spor skills diff NAME`.
+Overrides remain complete snapshots. A custom skill named `spor-scaffold`
+takes precedence. Product discovery now resolves offline without persisting
+standards. Run `spor standards discover` explicitly when adopting decisions.
+
+To roll back, first review custom references to the new skill and back
+up local changes. Rebuild the v0.2.0 checkout and preview and run its
+`spor update .`. This removes the unchanged bundled scaffold skill.
+Generated foundation files belong to the project and survive an update.
+
 ## Upgrading from 0.1.x
 
 Version 0.2.0 removes `spor context --task`. Migrate scripts, personal
@@ -79,7 +93,8 @@ skills automatically. Type these prompts in Codex.
 
 | Skill | Example request |
 | --- | --- |
-| `$spor-brainstorm` | Compare ways to customize the greeting. Once we agree, save a plan. |
+| `$spor-brainstorm` | Help me design an invoice manager for freelancers. |
+| `$spor-scaffold` | Follow “Invoice Manager MVP” in docs/state.md and verify the foundation. |
 | `$spor-implement` | Add a greeting prefix while preserving the default output. |
 | `$spor-fix` | Users with whitespace-only names see an empty greeting. Restore the fallback. |
 | `$spor-audit` | Review the local CLI and its installation hooks for security risks. |
@@ -99,6 +114,13 @@ for suggestions. Give a specific change to have Codex draft, test and
 apply it. The [skill guide](docs/skills.md) covers inspection, personal
 and project versions, disposable exercises and undo.
 
+For a new product, describe your idea in ordinary language. Codex uses
+the repository and your request to choose between a discovery interview
+and focused feature design. It recommends one decision at a time and
+can save a specification and ordered implementation plan on agreement.
+Request a partial checkpoint to pause, or say “chat only” to avoid writes.
+See the [discovery and setup walkthrough](docs/skills.md#discover-a-product).
+
 To resume a brainstorm, use the generated prompt in the same checkout,
 for example `$spor-implement Follow “Greeting fallback” in docs/state.md`.
 Continue in place or use the [Codex CLI commands](https://developers.openai.com/codex/cli/slash-commands/)
@@ -112,6 +134,35 @@ For a rollback to v0.1.1, back up your project first. Preview and run
 `spor update .` using the v0.1.1 binary, then run `spor skills validate`
 and `spor verify .`. Check custom workflows against the older parser.
 To undo the rollback, repeat the update with the current binary.
+
+## Scaffold a Go foundation in a managed repository
+
+After agreeing on the stack and requesting setup, run the following at a
+trusted, installed Git root. For a new empty directory, initialize Git and
+[install Spor](#adopt-an-existing-repository) there first. Choose the Go
+module path before generating files. The default is `example.local/app`.
+
+```sh
+spor standards discover
+spor scaffold . --module example.org/invoices --dry-run
+spor scaffold . --module example.org/invoices
+spor standards check --offline
+spor verify .
+```
+
+The Go profile adds a pinned module, formatting defaults, a runtime pin
+test, offline checker, native verification script, CI with security scans
+and `docs/development.md`. It validates the installed integration and
+hooks. It leaves product code, README, checkpoint and existing editor
+preferences alone. Review the preview before applying. A differing target
+file stops the operation. Identical files are skipped on repeat runs.
+Use the same module path for subsequent previews. Review generated scripts
+before execution. Hosted checks only run after your own CI activation.
+
+For rollback, keep a backup or clean baseline before setup. Remove only
+the new files shown by the preview and restore changed registry files
+from that baseline. Run `spor standards check --offline` again.
+Other stacks use the agreed native setup via `$spor-scaffold`.
 
 ## Start a Go application
 

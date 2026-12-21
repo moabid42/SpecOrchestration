@@ -1,21 +1,22 @@
 {
-  "Version": "0.2.0",
+  "Version": "0.2.1",
   "Instructions": "AGENTS.md",
   "Prefix": "",
   "Created": true,
   "Hashes": {
     ".agents/skills/spor-audit/SKILL.md": "67b329f56a483386f108fb8398766b36d0b4cff785984605c75b94df5992f6a3",
-    ".agents/skills/spor-brainstorm/SKILL.md": "eb5b4e70a48c958f78f49fff078243dd9ae3c5d989b64c1baac7cade733b427d",
+    ".agents/skills/spor-brainstorm/SKILL.md": "1b6f41713de85622646b070c94e923c5730da6662d9ea62761c107c4930632fb",
     ".agents/skills/spor-create/SKILL.md": "fa0e4caaa0e4736bbce75fe5a167fd2cd12dc96128d131fcc652bdf7763b6260",
     ".agents/skills/spor-explain/SKILL.md": "bd88f691e13f17d4d58b06159b46edcb7caddc151a1556f18602eba0b314a31c",
     ".agents/skills/spor-fix/SKILL.md": "c52ead179bc377d8f8613a2a4e514f74fd427165f273a3f8d97441171c53e464",
-    ".agents/skills/spor-implement/SKILL.md": "71b46fb1f75474052f61ddcd10e0ada654319b59e18275be7f8d6ed7144300c6",
+    ".agents/skills/spor-implement/SKILL.md": "2bddb6ea8b6d3e2e048b2e42930773c2829f548aa521ac35dc0c5b04454e3c7a",
     ".agents/skills/spor-improve/SKILL.md": "53a3dcb9f9b079bf56263e7978409573c9948bb5abce4a452f1c44c3d97062c6",
+    ".agents/skills/spor-scaffold/SKILL.md": "453c197aff1cbc5dbd6041324951ccc0230ad2ed345fa266f80b8143cf676807",
     ".agents/skills/update-standard/SKILL.md": "d9268f3c57dd73268df38bb5fc051da45b3b4e77bd65d22a92252e218dcf8fe6",
     ".engineering/commit-check.sh": "d49f983ad6b080177cd955ba49d07e781d9d57e49f0f2024003077e6d1117afb",
-    ".engineering/workflow.md": "d8878bd0cd814065f79f009bb1c8f098b3faebc8da84baa56fb14492ac6e711b",
+    ".engineering/workflow.md": "736fd1463df49d529c9111bdc08f44faea264b8e754c8d87fd54d3e07e0266f4",
     ".git/hooks/commit-msg": "21c2d60450838cc8e201cf39066e57e6076ab7aa2119c958f519f15e2c9ecd8a",
     ".git/hooks/pre-commit": "5f5b6414d89e3fa16674014aabee81d59d85bddf5038928145c5267f2f2279fe",
-    "AGENTS.md": "09e481dff0e14c82eb5ea9b0545f2fdd21f3c6cd62cc9f9b813df25b3dca6d11"
+    "AGENTS.md": "808af04a4ea324ccad8620cd9ea0936372b2a473e3129f640a2e8930f1a13a0d"
   }
 }

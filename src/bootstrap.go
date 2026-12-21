@@ -175,13 +175,17 @@ func goFiles() registry.Plan {
 		".editorconfig":                      asset(".editorconfig"),
 		".gitignore":                         "/hello\n.env\n*.out\n",
 		".env.example":                       "NAME=Ada\n",
-		".engineering/check/main.go":         asset("profiles/go/check.go.tmpl"),
 		"docs/state.md":                      "# Hello\n\nFirst slice greets NAME. Run sh scripts/verify.sh and review before committing.\n",
 	}
+	addGoChecker(files, "example.local/hello")
+	return files
+}
+
+func addGoChecker(files registry.Plan, module string) {
+	files[".engineering/check/main.go"] = strings.Replace(asset("profiles/go/check.go.tmpl"), "example.local/hello", module, 1)
 	for _, name := range []string{"inventory.go", "store.go", "policy.go", "check.go"} {
 		files[".engineering/check/registry/"+name] = asset("src/registry/" + name)
 	}
-	return files
 }
 func finishBootstrap(stage, cwd, target string) error {
 	var err error

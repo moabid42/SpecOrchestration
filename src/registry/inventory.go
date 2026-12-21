@@ -32,8 +32,15 @@ func ID(topic, dir string) string {
 func (inv Inventory) add(topic, dir, v, when string) {
 	inv[ID(topic, dir)] = Component{topic, dir, v, when}
 }
-func Scan() (Inventory, error) {
+func Scan() (Inventory, error) { return ScanWith() }
+
+// ScanWith accounts for planned components before assigning source files
+// to their nearest module and checking project decisions.
+func ScanWith(planned ...Component) (Inventory, error) {
 	inv := Inventory{}
+	for _, c := range planned {
+		inv.add(c.Topic, c.Path, c.Version, c.When)
+	}
 	inv.add("commits", ".", "1.0.0", "commit")
 	inv.add("docs", ".", "local", "docs")
 	for _, pattern := range []string{".github/workflows/*.yml", ".github/workflows/*.yaml"} {
