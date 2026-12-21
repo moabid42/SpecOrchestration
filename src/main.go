@@ -1,0 +1,54 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"runtime"
+)
+
+const version = "0.1.0"
+
+var revision = "dev"
+
+const usage = `spor - local engineering workflow
+  spor --version | --help | doctor`
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "spor:", err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	if len(args) == 0 {
+		fmt.Println(usage)
+		return nil
+	}
+	if len(args) == 1 {
+		switch args[0] {
+		case "--version":
+			fmt.Println("spor", version, revision)
+			return nil
+		case "--help":
+			fmt.Println(usage)
+			return nil
+		case "doctor":
+			path, err := os.Executable()
+			if err != nil {
+				return err
+			}
+			fmt.Println(path, version, revision, runtime.Version())
+			for _, tool := range []string{"git", "go", "gofmt", "sh"} {
+				p, e := exec.LookPath(tool)
+				if e != nil {
+					return e
+				}
+				fmt.Println(tool, p)
+			}
+			return nil
+		}
+	}
+	return fmt.Errorf("invalid arguments\n%s", usage)
+}

@@ -1,0 +1,6 @@
+# Project checkpoint
+
+Baseline deb41cf. Build a local Codex workflow on Go with no publication.
+Toolchain selection and initial discovery are in ADR 001. First gate is
+the installer smoke test. Next implement registry discovery and routing.
+On resume compare git status, git log and the latest verification results.

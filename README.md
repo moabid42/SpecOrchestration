@@ -1,2 +1,17 @@
 # SpecOrchestration
- An open-source toolkit that makes AI coding agents work like disciplined software engineers, turning your ideas into tested, documented, and maintainable software while automatically applying engineering standards throughout the development lifecycle.
+
+Use `spor` to manage scoped engineering guidance for coding agents.
+From this checkout with Go 1.25.2 and Git on macOS or Linux, run
+
+```sh
+./scripts/install.sh
+export PATH="$HOME/.local/bin:$PATH"
+spor --version
+spor doctor
+```
+
+Set `PREFIX` to choose another installation root. The installer builds this
+checkout and checks its SHA-256 receipt before each replacement or removal.
+Run `./scripts/install.sh uninstall` with the same prefix to remove the binary.
+For rollback, rebuild a previous reviewed checkout using the same installer.
+Run `go test ./...` and `tests/smoke/install.sh` to test without a user install.
