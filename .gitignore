@@ -1,0 +1,22 @@
+# Private handoffs and machine-local configuration
+docs/*passdown*
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local builds and test output
+/spor
+/src/spor
+/bin/
+/dist/
+*.test
+*.prof
+/coverage.out
+/coverage.html
+/coverage/
+
+# Keep project standards, decisions and adapter ownership tracked
+/.engineering/local/
+/.engineering/logs/
+/.engineering/backups/
