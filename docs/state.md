@@ -12,3 +12,4 @@ Native and installed verification passed on toolkit and disposable Go greeting. 
 Workflow syntax and native checks passed on toolkit and generated project. Hosted integrations inactive. Next exercise lifecycle failures.
 Negative lifecycle, commit range and synthetic detection passed. Fresh Codex loopback capture confirmed dispatcher, without running a model.
 Shell and GitHub workflow guidance registered and offline hashes checked.
+Custom adapter passed in isolation and the installed build matched live Go 1.26 release notes by digest before scaffolding.

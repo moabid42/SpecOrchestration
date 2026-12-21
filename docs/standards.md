@@ -84,3 +84,23 @@ CI tasks select GitHub token permissions. The checker recomputes reviewed
 summary digests offline. For a reviewed external document it checks the
 locked digest format, version and summary hash. Authenticating the full
 document again requires the trusted library and a refresh.
+
+## New technologies
+
+Pass `--decisions accepted.json` to bootstrap to research additional choices
+before generating the application. For an unlisted stack, first inspect the
+installed tooling, review its official documentation and test the proposed
+native command in isolation. Write a small executable check beginning with
+`#!/bin/sh` and `set -eu`. Then run
+
+```sh
+spor bootstrap ../service --profile custom --decisions accepted.json --check-script check.sh
+spor verify ../service
+```
+
+This minimal adapter installs the reviewed check after a shell syntax test.
+It has no application, dependency installer or CI template. Keep check.sh
+free of machine paths, credentials and calls back into spor verify.
+The CLI searches reviewed documents and retrieves pinned HTTPS sections.
+The discovery skill handles open-ended official-source search, ownership
+and interpretation when a trusted reference has yet to be recorded.

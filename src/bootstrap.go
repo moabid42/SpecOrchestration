@@ -7,7 +7,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"specorchestration/src/registry"
+	"strings"
 )
 
 const demoModule = "module example.local/hello\n\ngo 1.26.12\n"
@@ -19,11 +21,40 @@ func bootstrap(a []string) error {
 	f := flag.NewFlagSet("bootstrap", flag.ContinueOnError)
 	dry := f.Bool("dry-run", false, "preview")
 	profile := f.String("profile", "go", "profile")
+	decisions := f.String("decisions", "", "extra accepted component decisions")
+	check := f.String("check-script", "", "reviewed POSIX verification script for a custom profile")
 	if e := f.Parse(a[1:]); e != nil {
 		return e
 	}
-	if *profile != "go" || f.NArg() != 0 {
-		return errors.New("supported bootstrap profile: go")
+	if f.NArg() != 0 || !regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`).MatchString(*profile) {
+		return errors.New("invalid profile or arguments")
+	}
+	var extra []registry.Component
+	if *decisions != "" {
+		if e := registry.Read(*decisions, &extra); e != nil {
+			return e
+		}
+	}
+	var custom string
+	if *profile != "go" {
+		if len(extra) == 0 || *check == "" {
+			return errors.New("custom profile requires --decisions and --check-script")
+		}
+		b, e := os.ReadFile(*check)
+		if e != nil {
+			return e
+		}
+		custom = string(b)
+		if !strings.HasPrefix(custom, "#!/bin/sh\n") {
+			return errors.New("expected a POSIX shell verification script")
+		}
+		lint := exec.Command("sh", "-n")
+		lint.Stdin = strings.NewReader(custom)
+		if e := lint.Run(); e != nil {
+			return fmt.Errorf("invalid check script: %w", e)
+		}
+	} else if *check != "" {
+		return errors.New("Go already has a native check")
 	}
 	target, err := filepath.Abs(a[0])
 	if err != nil {
@@ -33,10 +64,20 @@ func bootstrap(a []string) error {
 	if err := exec.Command("git", "-C", parent, "rev-parse", "--git-dir").Run(); err == nil {
 		return errors.New("refusing nested repository")
 	}
-	if _, err := os.Lstat(target); err == nil {
-		data, e := os.ReadFile(filepath.Join(target, "go.mod"))
-		if e != nil || string(data) != demoModule {
-			return errors.New("unrelated destination")
+	if st, err := os.Lstat(target); err == nil {
+		if !st.IsDir() {
+			return errors.New("target must be a directory")
+		}
+		if custom != "" {
+			data, e := os.ReadFile(filepath.Join(target, ".engineering/profile"))
+			if e != nil || string(data) != *profile+"\n" {
+				return errors.New("unrelated destination")
+			}
+		} else {
+			data, e := os.ReadFile(filepath.Join(target, "go.mod"))
+			if e != nil || string(data) != demoModule {
+				return errors.New("unrelated destination")
+			}
 		}
 		if _, e := os.Stat(filepath.Join(target, manifest)); e != nil {
 			return errors.New("unmanaged destination")
@@ -45,7 +86,7 @@ func bootstrap(a []string) error {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	fmt.Println("bootstrap Go 1.26.12, standards, greeting, tests, verification and Codex in", target)
+	fmt.Println("bootstrap", *profile, "with discovery, verification and Codex in", target)
 	if *dry {
 		return nil
 	}
@@ -65,13 +106,19 @@ func bootstrap(a []string) error {
 	if err = exec.Command("git", "init", "-q", "-b", "main").Run(); err != nil {
 		return err
 	}
-	choices := []registry.Component{
-		{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"},
-		{Topic: "github-actions", Path: ".", Version: "workflow", When: "ci"},
-		{Topic: "go-test", Path: ".", Version: "1.26.12", When: "go.tests"},
-		{Topic: "cli", Path: ".", Version: "1.26.12", When: "go.cli"},
+	plan := registry.Plan{}
+	choices := []registry.Component{{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"}}
+	if custom == "" {
+		plan["go.mod"] = demoModule
+		plan[".go-version"] = "1.26.12\n"
+		choices = []registry.Component{
+			{Topic: "shell", Path: ".", Version: "POSIX.1-2024", When: "shell"},
+			{Topic: "github-actions", Path: ".", Version: "workflow", When: "ci"},
+			{Topic: "go-test", Path: ".", Version: "1.26.12", When: "go.tests"},
+			{Topic: "cli", Path: ".", Version: "1.26.12", When: "go.cli"},
+		}
 	}
-	plan := registry.Plan{"go.mod": demoModule, ".go-version": "1.26.12\n", ".engineering/decisions.json": registry.JSON(choices)}
+	plan[".engineering/decisions.json"] = registry.JSON(append(choices, extra...))
 	if err = plan.Commit(false); err != nil {
 		return err
 	}
@@ -81,6 +128,24 @@ func bootstrap(a []string) error {
 	if err = registry.Check(); err != nil {
 		return err
 	}
+	var files registry.Plan
+	if custom != "" {
+		files = registry.Plan{
+			".engineering/profile": *profile + "\n",
+			".editorconfig":        asset(".editorconfig"),
+			"scripts/verify.sh":    custom,
+			"README.md":            "# " + *profile + "\n\nRun `spor verify .` for offline coverage and the project check. No application or CI template is configured.\n",
+		}
+	} else {
+		files = goFiles()
+	}
+	if err = files.Commit(false); err != nil {
+		return err
+	}
+	return finishBootstrap(stage, cwd, target)
+}
+
+func goFiles() registry.Plan {
 	files := registry.Plan{
 		".github/workflows/verify.yml":       asset("templates/ci/verify.yml"),
 		".github/pull_request_template.md":   asset("templates/pull-request/review.md"),
@@ -102,9 +167,10 @@ func bootstrap(a []string) error {
 	for _, name := range []string{"inventory.go", "store.go", "policy.go", "check.go"} {
 		files[".engineering/check/registry/"+name] = asset("src/registry/" + name)
 	}
-	if err = files.Commit(false); err != nil {
-		return err
-	}
+	return files
+}
+func finishBootstrap(stage, cwd, target string) error {
+	var err error
 	if err = registry.Discover(false, false); err != nil {
 		return err
 	}
