@@ -124,10 +124,14 @@ skills automatically. Type these prompts in Codex.
 | `$spor-create` | spor-trace Explain how a greeting input becomes output without editing files. |
 | `$update-standard` | Remember a project rule for future tests. |
 
-Features and fixes include tests, affected docs, verification and diff
-review. Ask explicitly to include a commit. Audit reports findings and
-leaves the tree unchanged. Explanations start in plain language and
-trace the code before optionally saving a guide.
+For each verified change, the agent makes an atomic **local commit**
+with its tests and docs and reports the hash and subject for review.
+Say “leave this uncommitted” to review a working tree diff instead.
+Pushes, wiki publication, releases and deployments each need your explicit
+consent for the action and destination. See [local review](docs/skills.md#review-local-commits).
+
+Audits leave the tree unchanged. Explanations start in plain language
+and trace the code before optionally saving a guide.
 
 To inspect a workflow, ask `$spor-explain spor-implement` or run
 `spor skills show spor-implement`. Ask `$spor-improve spor-implement`

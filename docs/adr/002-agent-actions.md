@@ -29,7 +29,8 @@ flowchart TD
     D -->|Explain or audit| R["Report evidence and limits"]
     D -->|Change code| T["Resolve tests, code and docs for their paths"]
     T --> V["Run spor verify and review the diff"]
-    V -->|Authorized| K["Resolve commit guidance and commit"]
+    V -->|Verified| K["Commit locally unless the user opts out"]
+    K --> L["Report the hash and subject for review"]
 ```
 
 For a regression in a Go test file, free text can select the test
@@ -51,4 +52,7 @@ Their results may differ from later online discovery.
 
 The [project skills](../../README.md#use-the-codex-skills) can hand off
 a saved plan across chats. The user controls chat history and authorizes
-implementation. Spor does not launch a model or change sessions.
+implementation. The agent makes one local commit per verified change
+by default. Each push, publication or deployment needs explicit user
+consent for the action and target. Spor does not launch a model or change
+sessions.

@@ -14,5 +14,5 @@ uncertainty before claiming a repair. Fix the cause at its owner and rerun
 the reproduction and neighboring cases.
 
 Use `--action docs` for affected examples or troubleshooting notes. Complete
-verification, diff review and checkpoint. Use `--action commit` only with
-authorization. Report the cause, failing and passing evidence and remaining limits.
+verification, diff review and checkpoint. Follow the workflow's local
+`--action commit` step. Report the cause, failing and passing evidence and remaining limits.

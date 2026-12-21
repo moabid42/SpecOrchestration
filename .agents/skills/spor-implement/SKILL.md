@@ -16,5 +16,6 @@ tags. Identify the observable change and its compatibility boundary. Work
 through the agreed slices, including migration and rollback where needed.
 
 Use `--action test` and `--action docs` on their own paths. Complete verification,
-diff review and checkpoint. Use `--action commit` only with authorization.
+diff review and checkpoint. Follow the workflow's local `--action commit`
+step for each verified change.
 Report evidence against each acceptance case, skipped checks and remaining risks.

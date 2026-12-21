@@ -3,8 +3,11 @@
 Compare Git status and history with the latest project checkpoint and any
 existing OpenSpec, Spec Kit or GSD state. Use one checkpoint (default
 `docs/state.md`). Keep the objective, decisions, changed paths, completed
-checks, risks and next step. Never infer permission to commit, push,
-publish or deploy.
+checks, risks and next step. Commit locally after verifying each requested
+change unless the user asks to leave it uncommitted. A push, publication
+or deployment requires explicit user consent for that action and target.
+This includes pushing a wiki. Never infer consent from a local commit,
+successful checks or a request for review.
 
 At the Git root run `spor context --action NAME --path PATH` per component
 and action. Choose the most specific relevant file. Add `--tag TERM` for
@@ -16,7 +19,9 @@ the checklist. Avoid unrelated modules.
 For discussion, security review or a question, use `brainstorm`, `product-discovery`,
 `audit` or `explain`. These lookups are offline and read-only. Report coverage
 gaps. Keep the tree unchanged for discussion and review. For an agreed
-plan, requested checkpoint or guide, use the docs workflow on that artifact.
+plan, requested checkpoint or guide, use the docs workflow on that artifact
+and finish the delivery steps below. Leave previews and chat-only work
+uncommitted.
 
 ## Deliver a change
 
@@ -42,9 +47,16 @@ plan, requested checkpoint or guide, use the docs workflow on that artifact.
 4. Run `spor verify .` in a trusted checkout. Inspect staged and unstaged
    changes and new files. Fix issues and rerun. Keep a regression or
    verified solution note for durable lessons. Save the checkpoint.
-5. Only when authorized, resolve `commit`. Stage just the tested change
-   and its docs. Review the full staged patch and commit one coherent
-   change following the checklist. Report checks and remaining risks.
+5. Resolve `spor context --action commit --path PATH` for each verified
+   change. Check the branch and both diffs. Stage only your changes for
+   one objective, including related tests and docs. Review the full staged
+   patch and make one atomic local commit per objective in each repository.
+   Preserve unrelated edits and staging. If checks fail or changes cannot
+   be isolated, report the blocker. Never bypass hooks.
+6. Report the repository, commit hash and subject, checks, remaining risks
+   and any uncommitted work. Leave the commits local for review. Push,
+   publish or deploy only with explicit user consent for the specific
+   action and destination.
 
 ## Change a skill
 

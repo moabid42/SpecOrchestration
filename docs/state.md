@@ -38,6 +38,19 @@ Go tests, the offline check and `spor verify .` passed locally.
 When updating the wiki, check the version on the default branch before
 removing the 0.2.1 labels for scaffold and read-only product discovery.
 
+## Local review workflow
+
+The [workflow](../.engineering/workflow.md), Codex policy, commit and
+release checklists and delivery skills now separate atomic local commits
+from consent to push, publish or deploy. See [local review](skills.md#review-local-commits).
+The template and managed copies must stay in sync after a rebuild.
+
+`TestLocalCommitGuidance` in `src/actions_test.go` failed against the old
+instructions and passed after the update. Go tests, `spor verify .`,
+the lifecycle smoke test and a repeat update preview passed. The agent
+follows this policy. Git itself does not enforce remote consent.
+Keep the project and wiki commits local pending review.
+
 ## Verification and resume
 
 The [verification record](verification.md#version-021) covers local tests,

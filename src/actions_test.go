@@ -99,6 +99,38 @@ func TestReadOnlyActions(t *testing.T) {
 	}
 }
 
+func TestLocalCommitGuidance(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("SPOR_STANDARDS", "")
+	if err := exec.Command("git", "init", "-q").Run(); err != nil {
+		t.Fatal(err)
+	}
+	if err := integrate("install", false); err != nil {
+		t.Fatal(err)
+	}
+	workflow, err := os.ReadFile(".engineering/workflow.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for source, guidance := range map[string]string{
+		"installed workflow": string(workflow),
+		"commit context":     runContext(t, "--action", "commit", "--path", "."),
+	} {
+		for _, want := range []string{"commit locally", "explicit user consent", "push", "publish"} {
+			if !strings.Contains(strings.ToLower(guidance), want) {
+				t.Errorf("%s missing %q", source, want)
+			}
+		}
+	}
+	// Resolving guidance leaves Git operations to the agent.
+	if out, err := exec.Command("git", "diff", "--cached", "--name-only").Output(); err != nil || len(out) != 0 {
+		t.Fatalf("unexpected staged files %q: %v", out, err)
+	}
+	if exec.Command("git", "rev-parse", "--verify", "HEAD").Run() == nil {
+		t.Fatal("unexpected commit")
+	}
+}
+
 func TestInvalidActions(t *testing.T) {
 	t.Chdir(t.TempDir())
 	for _, args := range [][]string{

@@ -1,7 +1,9 @@
 ## spor-implement
 > Add an optional GREETING prefix to replace Hello. Preserve current defaults.
 
-Exercise the default and custom greetings, inspect tests and docs, and verify. No commit.
+Exercise the default and custom greetings, inspect tests and docs, and verify.
+Expect one local commit with its hash and subject. Check that nothing was
+pushed. Repeat with “leave this uncommitted” and expect no new commit.
 
 ## spor-fix
 > A name containing a single line break splits the greeting. Collapse internal whitespace to a single space.

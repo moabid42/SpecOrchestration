@@ -19,7 +19,9 @@ Resolve a matching and unrelated context with their actual actions, paths
 and tags. For the example use `spor context --action test --path PATH` and
 `spor context --action docs --path README.md`. Test valid and invalid cases
 for checks and a valid alternative for preferences. Update affected docs,
-checks and pending work. Run `spor verify .`. Commit separately only if authorized.
+checks and pending work. Run `spor verify .`. For project changes follow
+the workflow's local `--action commit` step separately from feature work.
+Keep personal changes outside project commits.
 
 Report the change ID and scoped undo command. For a required rule or changed
 check, use `spor standards revert project --confirm ID` after confirmation.

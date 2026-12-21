@@ -41,9 +41,10 @@ before taking the following steps.
    `spor verify .` in the trusted
    checkout. Review the diff, new files and a repeat preview. Report gaps,
    rollback and hosted checks separately. Record results in the existing
-   checkpoint and preserve its product decisions.
+   checkpoint and preserve its product decisions. Follow the workflow's
+   local `--action commit` step for the verified foundation.
 
 Hand off only a verified foundation. Give a copyable prompt with the real
 heading and path, such as `$spor-implement Follow “Invoice Manager MVP” in docs/state.md`.
-Wait for the implementation request. Keep product functionality, commits,
+Wait for the implementation request. Keep product functionality,
 remote activation, publishing and deployment outside this setup.

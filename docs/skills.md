@@ -25,6 +25,29 @@ steps apply to a request. Run `spor skills show spor-implement --scope builtin`
 to inspect the bundled version even outside a project. A plain `diff`
 compares the bundle with the selected version.
 
+## Review local commits
+
+The [delivery workflow](../.engineering/workflow.md) asks the agent to
+verify each change, review the staged patch and commit that change locally.
+This includes documentation and requested setup. Read-only discussions,
+audits and previews produce no commits. Say “leave this uncommitted” to
+opt out. Failed checks or unrelated staged changes block the commit.
+
+The agent reports the repository, hash and subject for each commit.
+To inspect the latest change, run these commands in the relevant checkout.
+
+```sh
+git status --short --branch
+git log -1 --oneline
+git show HEAD
+```
+
+Only give consent to push, publish or deploy when ready. Name the action
+and destination. For example, permission to push the project branch
+leaves the separate wiki unpublished. These are instructions for the
+agent. Running `spor context --action commit --path .` prints guidance
+and a staged diff summary without staging, committing or pushing.
+
 ## Discover a product
 
 Installation waits for your first request. Try the following in a managed
