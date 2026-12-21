@@ -1,0 +1,9 @@
+{
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "automerge": false,
+  "packageRules": [
+    {"matchUpdateTypes": ["minor", "patch"], "groupName": "compatible updates"},
+    {"matchUpdateTypes": ["major"], "dependencyDashboardApproval": true}
+  ]
+}

@@ -67,3 +67,5 @@ entry independent from spor verify. The toolkit gate uses a 60% statement
 floor from the initial 64% baseline. The sample uses its measured 80%
 floor plus a separately executed application example. Run the same script
 from a clean checkout before installation.
+
+See [automation and release controls](docs/automation.md) for tool status, upgrades and hosted checks.

@@ -37,5 +37,10 @@ else
  "$tmp/spor" context --task "review CLI command handling" --path src --explain | grep -q 'matched prefer src go.cli'
  grep -Fq 'spor doctor' README.md
  test -f docs/standards.md
+ cmp templates/ci/verify.yml .github/workflows/verify.yml
+ cmp templates/ci/renovate.json renovate.json
+ cmp templates/ci/release-please-config.json release-please-config.json
+ cmp templates/ci/manifest.json .release-please-manifest.json
+ cmp templates/pull-request/review.md .github/pull_request_template.md
 fi
 git diff --check

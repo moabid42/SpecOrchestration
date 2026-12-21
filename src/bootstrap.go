@@ -80,6 +80,12 @@ func bootstrap(a []string) error {
 		return err
 	}
 	files := registry.Plan{
+		".github/workflows/verify.yml":       asset("templates/ci/verify.yml"),
+		".github/pull_request_template.md":   asset("templates/pull-request/review.md"),
+		"renovate.json":                      asset("templates/ci/renovate.json"),
+		"release-please-config.json":         asset("templates/ci/release-please-config.json"),
+		".release-please-manifest.json":      asset("templates/ci/manifest.json"),
+		"CHANGELOG.md":                       "# Changelog\n\n## 0.1.0\n\n- Greet a named user.\n",
 		"main.go":                            asset("profiles/go/main.go.tmpl"),
 		"internal/greeting/greeting.go":      asset("profiles/go/greeting.go.tmpl"),
 		"internal/greeting/greeting_test.go": asset("profiles/go/greeting_test.go.tmpl"),
