@@ -24,7 +24,15 @@ jobs:
           TIP: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           range="$BASE..$TIP"
-          if [[ "$BASE" =~ ^0+$ ]]; then range="$TIP"; fi
+          if [[ "$BASE" =~ ^0+$ ]]; then
+            range="$TIP"
+            # Only the toolkit's original pre-policy commit, in either Git object format.
+            root=$(git rev-list --max-parents=0 "$TIP")
+            case "$root" in
+              deb41cfa71c8b663ba4e64944cbe9d00cce000bb66cee68e9937902348a4bcb6|8b04f16c07b02d20bfc9daa8e26bb9b62103a5c0)
+                range="$root..$TIP" ;;
+            esac
+          fi
           sh .engineering/commit-check.sh range "$range"
       - name: Run native verification
         run: sh scripts/verify.sh

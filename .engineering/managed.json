@@ -16,7 +16,7 @@
     ".engineering/commit-check.sh": "d49f983ad6b080177cd955ba49d07e781d9d57e49f0f2024003077e6d1117afb",
     ".engineering/workflow.md": "4e248cf498599b682a79b42b849dd885f5d47046ce1d43d2e7dec022c4849605",
     ".git/hooks/commit-msg": "21c2d60450838cc8e201cf39066e57e6076ab7aa2119c958f519f15e2c9ecd8a",
-    ".git/hooks/pre-commit": "5f5b6414d89e3fa16674014aabee81d59d85bddf5038928145c5267f2f2279fe",
+    ".git/hooks/pre-commit": "5ce86739279dd4103faa37c2da943e86f9c8aba9c93ba79843d42a2418147ddb",
     "AGENTS.md": "698c96c9668b0316b79ce6289bbfa53b217dcece0ce49b87b8713077d96db891"
   }
 }

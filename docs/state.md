@@ -73,6 +73,16 @@ Run `sh tests/smoke/migration.sh` with local release history to exercise
 both [rollback routes](../README.md#roll-back-to-v011) and compare skill
 overrides and history. Inspect the recovery preview before applying.
 
+## Git verification audit fixes
+
+The workflow checks every proposed commit after the toolkit's original
+root on an initial push. The pre-commit hook uses Git's Go path filter
+so quoted file names reach the staged formatting check. Both failures
+were reproduced. The [commit smoke test](../tests/smoke/commits.sh)
+passed locally in SHA-256 and SHA-1 checkouts. Rebuild the CLI before
+updating managed hooks. See [automation](automation.md) for reproduction.
+Hosted Actions execution remains unverified.
+
 ## Verification and resume
 
 The [verification record](verification.md#version-021) covers local tests,

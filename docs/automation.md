@@ -20,8 +20,12 @@ The intended GitHub ruleset requires pull requests, the **Verify** status
 from GitHub Actions and an up-to-date branch. Check actual run names and
 permissions on a hosted PR before enabling protection. Audit full history
 locally with `sh .engineering/commit-check.sh range BASE..HEAD`. For an
-unborn baseline use HEAD only. The merge strategy must preserve compliant
-subjects. The workflow checks the PR head, excluding the synthetic merge.
+unborn baseline CI checks the whole history except the toolkit's exact
+pre-policy root commit, identified in both Git object formats. Other
+projects still validate their first commit. In this checkout use
+`sh .engineering/commit-check.sh range deb41cf..HEAD` to check the same
+range. The merge strategy must preserve compliant subjects. The workflow
+checks the PR head, excluding the synthetic merge.
 
 Verify action release tags against the upstream repositories before
 changing SHA pins. Review tool release notes, update templates and regenerate
@@ -36,7 +40,12 @@ reviewed build and revert the associated configuration commit on failure.
 ## Reproduce lifecycle evidence
 
 From the checkout run `sh tests/smoke/install.sh` and
-`sh tests/smoke/lifecycle.sh`. With the pinned Gitleaks binary on PATH
+`sh tests/smoke/lifecycle.sh`. With local toolkit history on a branch tip,
+run `sh tests/smoke/commits.sh` to check first-push and incremental ranges,
+rejection of a different project's invalid root, and staged Unicode Go
+paths with unstaged edits. Run `sh tests/smoke/migration.sh` with the
+original release history for the rollback checks.
+With the pinned Gitleaks binary on PATH
 also run `sh tests/failure-cases/scanner.sh`. These tests use private
 temporary paths and synthetic identities. They assert failure reasons,
 restore the fixtures and delete their temporary homes on exit.

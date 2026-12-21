@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 git diff --cached --check
-if git diff --cached --name-only --diff-filter=ACMR | grep -q '\.go$'; then
+if ! git diff --cached --quiet --diff-filter=ACMR -- '*.go'; then
  git diff --cached --name-only -z --diff-filter=ACMR -- '*.go' |
  xargs -0 -n1 sh -ec '
    file=$(mktemp)
