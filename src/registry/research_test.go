@@ -10,6 +10,7 @@ import (
 )
 
 func TestUnknownStack(t *testing.T) {
+	t.Setenv("SPOR_OFFLINE", "0") // Only the loopback TLS fixture is configured.
 	t.Chdir(t.TempDir())
 	var calls atomic.Int32
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

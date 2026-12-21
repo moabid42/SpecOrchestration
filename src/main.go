@@ -13,6 +13,7 @@ var revision = "dev"
 
 const usage = `spor - local engineering workflow
   spor --version | --help | doctor
+  spor bootstrap DIR --profile go [--dry-run] | verify [DIR]
   spor install|uninstall --scope project [--dry-run] | update [DIR] [--dry-run]
   spor standards discover [--dry-run] | check --offline | refresh --dry-run | show --why ID
   spor standards show|diff|apply|history|revert project|global [options]
@@ -31,6 +32,15 @@ func run(args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "bootstrap":
+		return bootstrap(args[1:])
+	case "verify":
+		if len(args) == 1 {
+			return verify(".")
+		}
+		if len(args) == 2 {
+			return verify(args[1])
+		}
 	case "install", "uninstall", "update":
 		return projectCommand(args[0], args[1:])
 	}

@@ -1,0 +1,11 @@
+package greeting
+
+import "strings"
+
+func For(name string) string {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		name = "world"
+	}
+	return "Hello, " + name + "!"
+}

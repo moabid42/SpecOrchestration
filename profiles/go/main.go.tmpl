@@ -1,0 +1,12 @@
+package main
+
+import (
+	"fmt"
+	"os"
+
+	"example.local/hello/internal/greeting"
+)
+
+func main() {
+	fmt.Println(greeting.For(os.Getenv("NAME")))
+}

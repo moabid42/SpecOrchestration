@@ -8,3 +8,4 @@ Installer and local discovery passed. Next verify context isolation.
 Mixed-stack resolver and budget checks passed. Next add reversible overrides.
 Project and shared rule isolation, inverse history and binding checks passed. Next wire project integration.
 Go 1.26.12 scan passed. Codex and Git integration installed twice. Next build the Go vertical slice.
+Native and installed verification passed on toolkit and disposable Go greeting. Next test full CI and negative lifecycle cases.

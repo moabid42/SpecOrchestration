@@ -43,3 +43,27 @@ Use `spor uninstall --scope project --dry-run` then remove the flag to
 remove integration. Registry decisions, rules, app code and CI stay with
 the project. An existing hook, custom hook path or edited managed block
 stops installation. Keep a clean commit or private backup before adoption.
+
+## Start a Go application
+
+Choose an unused path outside any repository with an existing parent.
+
+```sh
+spor bootstrap ../demo --profile go --dry-run
+spor bootstrap ../demo --profile go
+spor verify ../demo
+(cd ../demo && NAME=Ada go run .)
+```
+
+The example prints `Hello, Ada!`. Discovery precedes source generation.
+Re-running bootstrap checks the integration without replacing application
+files. The scaffold includes its own Go offline checker, independent of the
+installed binary. No external modules require a lockfile.
+
+Only verify trusted checkouts. `spor verify .` validates evidence and runs
+`sh scripts/verify.sh` or Go vet, test and build for an adopted Go module.
+For another stack supply a reviewed native scripts/verify.sh. Keep this
+entry independent from spor verify. The toolkit gate uses a 60% statement
+floor from the initial 64% baseline. The sample uses its measured 80%
+floor plus a separately executed application example. Run the same script
+from a clean checkout before installation.
